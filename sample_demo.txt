@@ -1,0 +1,17 @@
+DEMO 1 — LOW RISK
+Amount: 1500
+Velocity: 1
+Failed attempts: 0
+Account age: 365
+Device changes: 0
+International: No
+New device: No
+
+DEMO 2 — HIGHER RISK
+Amount: 25000
+Velocity: 8
+Failed attempts: 4
+Account age: 7
+Device changes: 3
+International: Yes
+New device: Yes
