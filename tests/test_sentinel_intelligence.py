@@ -48,3 +48,12 @@ def test_assistant_rejects_empty_and_oversized_questions():
     assert "1,200" in long
     assert long_mode == "input-validation"
     assert empty_sources == [] and long_sources == []
+
+def test_analyst_note_length_is_limited(tmp_path, monkeypatch):
+    monkeypatch.setattr(si, "DB_PATH", tmp_path / "audit.db")
+    try:
+        si.save_note("TXN-000001", "Monitor", "x" * 4001)
+    except ValueError as exc:
+        assert "4,000" in str(exc)
+    else:
+        raise AssertionError("Oversized analyst note should be rejected")
