@@ -1,133 +1,126 @@
-<!-- Sentinel AI | README -->
-
 <div align="center">
 
 # ◈ SENTINEL AI
 ### AI-Powered Fraud & Payment Risk Intelligence
 
-**Screen suspicious transactions. Understand risk signals. Support accountable human decisions.**
+**Detect suspicious patterns. Retrieve trusted guidance. Explain risk. Keep humans in control.**
 
-<img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>
-<img src="https://img.shields.io/badge/Random%20Forest-2563EB?style=for-the-badge&logo=scikitlearn&logoColor=white" alt="Machine Learning"/>
-<img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit"/>
-<img src="https://img.shields.io/badge/Plotly-3F4F75?style=for-the-badge&logo=plotly&logoColor=white" alt="Plotly"/>
-<img src="https://img.shields.io/badge/Prototype-Synthetic%20Data-0F766E?style=for-the-badge" alt="Prototype"/>
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+![Scikit-learn](https://img.shields.io/badge/Scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![RAG](https://img.shields.io/badge/RAG-TF--IDF-0F766E?style=for-the-badge)
+![LLM](https://img.shields.io/badge/LLM-Optional%20OpenAI-7C3AED?style=for-the-badge)
+![IoT](https://img.shields.io/badge/IoT-Simulated%20Telemetry-2563EB?style=for-the-badge)
 
-[Overview](#-the-project) · [Features](#-product-workspace) · [Architecture](#-how-it-works) · [Setup](#-get-started) · [Limitations](#-responsible-use)
+[Product Workspace](#-product-workspace) · [Architecture](#-system-architecture) · [Technology](#-technology-stack) · [Setup](#-run-locally) · [Safety](#-prototype-boundaries)
 
 </div>
 
 ---
 
-## ✦ The project
+## ✦ What is Sentinel AI?
 
-**Sentinel AI** is a defensive transaction-risk screening prototype built with Python, scikit-learn, Streamlit and Plotly. It estimates a transaction's risk probability using a Random Forest classifier, surfaces transparent rule-based risk signals, and recommends a bounded next step for human review.
+Sentinel AI is an AI-assisted fraud intelligence prototype for transaction screening and analyst investigation. It combines a Random Forest risk classifier, transparent screening rules, a local retrieval-augmented generation (RAG) knowledge assistant, optional LLM synthesis, simulated IoT telemetry anomaly detection, and a SQLite audit store.
 
-The goal is not just to show a risk score. It is to make the screening process easier to inspect: **what went into the model, what signals were triggered, and what action is suggested next.**
+It is designed to demonstrate how multiple AI and software components can work together in a review workflow—not to autonomously make financial decisions.
 
-> **Prototype notice:** This project uses generated synthetic data. It is not integrated with Razorpay or any live payment gateway and does not process, authorize, hold or block payments.
+> **Important:** The current project uses synthetic transaction data and simulated IoT events. It is not connected to Razorpay, a bank, a payment gateway, a production device fleet, or a live fraud database. It cannot authorize, reject, hold, or block payments.
 
 ## ✦ Product workspace
 
-The app contains seven focused sections:
+The interface uses a responsive dark fintech visual system with a dedicated analyst navigation, risk-focused KPI cards, interactive visualizations and exportable audit views.
 
-| Section | Purpose |
+| Workspace | What it does |
 |---|---|
-| **Overview** | Session screening summary, risk distribution and model health. |
-| **Fraud Analysis** | Assess one transaction and inspect its score, risk band, signals and suggested action. |
-| **Transaction Explorer** | Search, filter and inspect screened transactions from the current session. |
-| **Case Review** | Review medium/high-risk candidates and save temporary analyst notes. |
-| **Batch Screening** | Upload a CSV, score up to 10,000 rows and export results. |
-| **Model Lab** | View precision, recall, F1, confusion matrix and feature importance. |
-| **System Architecture** | Explore the interactive 3D model-to-decision pipeline. |
+| **Overview** | Screening KPIs, risk distribution, recent activity and model health. |
+| **Fraud Analysis** | Scores one transaction and displays the risk band, rule signals and suggested review action. |
+| **Transaction Explorer** | Searches, filters and inspects screened transaction records. |
+| **Case Review** | Human review queue for medium/high-risk candidates with analyst decisions and notes. |
+| **Batch Screening** | Scores CSV batches (up to 10,000 rows) and exports enriched results. |
+| **Model Lab** | Precision, recall, F1, confusion matrix and feature importance. |
+| **AI Investigation Assistant** | Retrieves relevant fraud knowledge locally, then optionally uses an LLM to draft a grounded analyst response. |
+| **IoT Signal Lab** | Generates synthetic device telemetry and applies Isolation Forest anomaly detection. |
+| **Audit & History** | Displays persisted assessment records and analyst notes stored in local SQLite. |
+| **System Architecture** | Interactive 3D view of the transaction screening pipeline. |
 
-### Screening journey
-
-1. **Enter** transaction and account-behaviour details.
-2. **Score** the transaction with the trained Random Forest model.
-3. **Inspect** the transparent screening rules that were triggered.
-4. **Review** the suggested next step; a human remains responsible for decisions.
-
-## ✦ How it works
+## ✦ System architecture
 
 ```mermaid
 flowchart TD
-    A["Transaction details"] --> B["Feature validation"]
-    B --> C["Random Forest classifier"]
-    B --> D["Transparent screening rules"]
-    C --> E["Predicted risk probability"]
-    E --> F["Risk score · 0–100"]
-    D --> G["Readable risk signals"]
-    F --> H["Risk band"]
-    G --> I["Analyst context"]
-    H --> J["Suggested next step"]
-    I --> K["Sentinel AI workspace"]
-    J --> K
+    A[Transaction Input / CSV] --> B[Validation & Feature Engineering]
+    B --> C[Random Forest Classifier]
+    B --> D[Transparent Rule Checks]
+    C --> E[Risk Probability]
+    D --> F[Readable Signals]
+    E --> G[Risk Band & Suggested Action]
+    F --> G
+    G --> H[Human Case Review]
+    H --> I[(SQLite Audit Store)]
+
+    J[Fraud Question] --> K[TF-IDF Retriever]
+    L[Local Fraud Playbook] --> K
+    K --> M[Retrieved Context]
+    M --> N{API key provided?}
+    N -->|Yes| O[Optional OpenAI LLM]
+    N -->|No| P[Local Retrieval Output]
+    O --> Q[Analyst Copilot Response]
+    P --> Q
+
+    R[Synthetic IoT Telemetry] --> S[Isolation Forest]
+    S --> T[Anomaly Flags]
+    T --> H
 ```
 
-### Risk bands
+### 1. Machine-learning risk scoring
 
-| Score | Classification | Suggested response |
+- Random Forest classifier trained on 5,000 generated synthetic records.
+- Seven transaction/account features: amount, velocity, failed attempts, account age, device changes, international flag and new-device flag.
+- Held-out evaluation with precision, recall, F1 and confusion matrix.
+- Configured rules produce readable screening signals alongside the model score.
+
+### 2. RAG + optional LLM investigation copilot
+
+- The editable `knowledge_base/fraud_playbook.md` is loaded at runtime and contains guidance on velocity, device changes, payment failures, human review, model drift and telemetry.
+- TF-IDF retrieval ranks relevant snippets before response generation.
+- If the analyst supplies an OpenAI API key, the app can pass retrieved context to an optional LLM (default model: `gpt-4o-mini`; configurable with `SENTINEL_LLM_MODEL`).
+- Without a key, local retrieval still works.
+- The API key is entered at runtime and is not stored by this application.
+
+**RAG note:** The current retriever is a lightweight local TF-IDF implementation, not a hosted vector database or embedding-based semantic search system.
+
+### 3. IoT telemetry anomaly lab
+
+- Generates clearly labelled synthetic device events: request rate, authentication failures, temperature, battery and signal strength.
+- Injects a small number of simulated abnormal patterns for demonstration.
+- Uses Scikit-learn Isolation Forest to flag unusual observations.
+- No physical devices, sensor feeds or device identities are connected.
+
+### 4. Persistent case and audit records
+
+- SQLite stores individual assessments, explicitly saved batch screenings and analyst notes across Streamlit reruns and local app restarts.
+- The database path can be changed with `SENTINEL_DB_PATH`.
+- Cloud hosting requires a persistent disk or managed database; ephemeral container filesystems may lose SQLite data after restarts or redeploys.
+
+## ✦ Risk bands
+
+| Score | Band | Illustrative response |
 |---:|---|---|
-| 0–39.9 | 🟢 **LOW** | Allow and monitor |
-| 40–69.9 | 🟠 **MEDIUM** | Step-up verification |
-| 70–100 | 🔴 **HIGH** | Hold for manual review |
+| 0–39.9 | **LOW** | Allow and monitor |
+| 40–69.9 | **MEDIUM** | Step-up verification |
+| 70–100 | **HIGH** | Hold for manual review |
 
-The risk score is the model's predicted probability expressed as a percentage. These recommendations are illustrative and do not trigger real payment actions.
+The displayed score is the classifier's predicted probability expressed as a percentage. These bands are prototype thresholds and must be calibrated and independently validated before any real-world use.
 
-## ✦ Model inputs
+## ✦ Run locally
 
-Seven features are used by the classifier:
-
-| Feature | Meaning |
-|---|---|
-| `amount` | Transaction amount in INR |
-| `velocity` | Transactions in the last 10 minutes |
-| `failed_attempts` | Failed payment attempts |
-| `account_age_days` | Account age in days |
-| `device_changes` | Device changes in the last 24 hours |
-| `international` | International transaction flag (0/1) |
-| `new_device` | New device flag (0/1) |
-
-The explanation panel uses configured threshold rules (for example, high velocity, repeated failures or a new device). These are **not SHAP values** and should not be treated as causal explanations of the Random Forest model.
-
-## ✦ Model & evaluation
-
-| Configuration | Implementation |
-|---|---|
-| Generated dataset | 5,000 synthetic records |
-| Train/test split | 75% / 25%, stratified |
-| Estimator | `RandomForestClassifier` |
-| Trees | 180 |
-| Maximum depth | 9 |
-| Class weighting | Balanced |
-| Random seed | 42 |
-| Evaluation | Precision, recall, F1 and confusion matrix |
-
-The Model Lab computes its metrics on a held-out synthetic test split at a 0.5 probability threshold. No fixed accuracy claim is made here. **Performance on synthetic data does not establish real-world fraud-detection performance.**
-
-## ✦ Batch CSV format
-
-Download the sample CSV template from the Batch Screening page. The file must contain these columns:
-
-```csv
-amount,velocity,failed_attempts,account_age_days,device_changes,international,new_device
-1500,1,0,365,0,0,0
-25000,8,4,7,3,1,1
-```
-
-The app checks required columns and numeric values, supports up to 10,000 rows per upload, displays risk-band counts and allows the scored data to be downloaded.
-
-## ✦ Get started
-
-### 1. Clone
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/prakriti-02/ai-risk-manager.git
 cd ai-risk-manager
 ```
 
-### 2. Create a virtual environment
+### 2. Create and activate a virtual environment
 
 **Windows PowerShell**
 ```powershell
@@ -141,54 +134,96 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Install dependencies and run
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
+```
+
+### 4. Start Sentinel AI
+
+```bash
 streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit (usually **http://localhost:8501**).
+Open the local URL printed by Streamlit (usually http://localhost:8501).
+
+### Optional: Enable LLM synthesis
+
+The AI Investigation Assistant works in local retrieval mode without an API key. To enable LLM synthesis, enter an OpenAI API key in the assistant page. Alternatively, set an environment variable before starting the app.
+
+**Windows PowerShell**
+```powershell
+$env:OPENAI_API_KEY="your-api-key"
+streamlit run app.py
+```
+
+**macOS / Linux**
+```bash
+export OPENAI_API_KEY="your-api-key"
+streamlit run app.py
+```
+
+Never commit a real API key to GitHub or place it in source code.
+
+## ✦ Technology stack
+
+| Layer | Technology | Role |
+|---|---|---|
+| Application | Python, Streamlit | Interactive analyst workspace |
+| Data | Pandas, NumPy | Validation, tabular processing and simulation |
+| Supervised ML | Scikit-learn Random Forest | Transaction risk classification |
+| Unsupervised ML | Isolation Forest | Simulated IoT anomaly detection |
+| RAG retrieval | TF-IDF, cosine similarity | Local knowledge retrieval |
+| LLM | OpenAI Python SDK (optional) | Context-grounded response synthesis |
+| Visualization | Plotly | Interactive charts and 3D architecture |
+| Persistence | SQLite | Local assessment and analyst-note audit trail |
+| Testing | Pytest | Core service tests |
 
 ## ✦ Repository structure
 
 ```text
 ai-risk-manager/
-├── app.py             # Streamlit workspace, model and screening workflow
-├── requirements.txt   # Python dependencies
-├── architecture.md    # Architecture overview and safety boundary
-├── sample_demo.txt    # Example low-risk and higher-risk inputs
-└── README.md          # Project documentation
+├── app.py
+├── sentinel_intelligence.py
+├── requirements.txt
+├── knowledge_base/
+│   └── fraud_playbook.md
+├── tests/
+│   └── test_sentinel_intelligence.py
+├── architecture.md
+├── sample_demo.txt
+└── README.md
 ```
 
-## ✦ Technology
+## ✦ Prototype boundaries & responsible use
 
-- **Python** — application and model workflow
-- **Streamlit** — interactive multi-section workspace
-- **scikit-learn** — Random Forest classifier and evaluation metrics
-- **Pandas / NumPy** — data preparation and analysis
-- **Plotly** — interactive charts and 3D architecture visualization
+- **Synthetic transaction data:** no real customer or cardholder records are used.
+- **Simulated IoT:** telemetry is generated locally; no real hardware is connected.
+- **Optional external LLM:** only used when a user supplies an API key and submits a question.
+- **No live payment integration:** no Razorpay or bank API is connected.
+- **No automated payment action:** the system cannot approve, reject, hold or block transactions.
+- **Local persistence:** SQLite is not a production multi-user database; cloud persistence needs explicit infrastructure.
+- **Model limitations:** synthetic evaluation is not evidence of real-world detection quality.
+- **Human accountability:** outputs are decision-support signals, not proof or a final verdict.
 
-## ✦ Responsible use
-
-- **Synthetic data only:** no real customer, cardholder or Razorpay transaction records are used.
-- **No payment gateway connection:** the app has no live Razorpay integration.
-- **No payment execution:** it cannot authorize, reject, hold or block real payments.
-- **Session-only history:** screening records and review notes are stored in Streamlit session state, not a persistent database.
-- **Prototype explanations:** rule-trigger descriptions are separate from the model prediction and are not formal feature-attribution explanations.
-- **Human review required:** this prototype must not be the sole basis for real financial decisions.
-
-A production-grade system would require representative and lawfully sourced data, independent validation, threshold calibration, false-positive analysis, privacy and security controls, persistent audit trails, model monitoring, drift detection and an accountable review process.
+A production-grade system would need representative and lawfully sourced data, secure authentication and authorization, encryption and secrets management, a managed database, queue-based event ingestion, authenticated device telemetry, model calibration, drift monitoring, explainability validation, audit controls, privacy review, incident response and independent security testing.
 
 ## ✦ Roadmap
 
-- [ ] Add automated tests for input validation and scoring.
-- [ ] Add persistent transaction history and durable case management.
-- [ ] Add analyst authentication, roles and audit trails.
-- [ ] Validate thresholds using representative, appropriately governed data.
-- [ ] Add formal explainability (for example, SHAP) and model monitoring.
-- [ ] Add model versioning and drift checks.
-- [ ] Publish a verified demo link after deployment checks.
+- [x] Multi-page transaction screening workspace.
+- [x] Local TF-IDF RAG knowledge retrieval.
+- [x] Optional LLM-assisted investigation response.
+- [x] Synthetic IoT telemetry and Isolation Forest anomaly lab.
+- [x] SQLite persistence for assessments and analyst notes.
+- [x] Automated tests for RAG retrieval, input validation, IoT simulation, assessment persistence and analyst-note persistence.
+- [x] Run automated syntax and intelligence-service tests in GitHub Actions.
+- [ ] Add secure analyst authentication and role-based access (not included in this single-user prototype).
+- [ ] Add managed database and authenticated event ingestion.
+- [ ] Add embedding-based retrieval and source versioning.
+- [ ] Add validated SHAP explanations and model monitoring.
+- [ ] Integrate a real payment sandbox and device simulator only with authorized credentials.
+- [ ] Perform security, privacy and performance reviews before production use.
 
 ## ✦ Author
 
@@ -200,8 +235,8 @@ A production-grade system would require representative and lawfully sourced data
 
 <div align="center">
 
-**Detect the signal. Explain the risk. Keep the decision accountable.**
+**Detect the signal. Retrieve the knowledge. Explain the risk. Keep the decision accountable.**
 
-<sub>Built as a defensive AI/ML prototype for payment-risk screening.</sub>
+<sub>Built as a defensive AI/ML fraud-intelligence prototype.</sub>
 
 </div>

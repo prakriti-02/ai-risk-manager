@@ -1,59 +1,45 @@
-# 5-Minute Pitch Script — AI Risk Manager
+# SENTINEL AI — 5-Minute Project Walkthrough
 
-## 0:00–0:30 — Problem
+## 0:00–0:35 — Problem
 
-"Hi, I built an AI Risk Manager for payment transaction screening.
+“Payment teams need to identify unusual transaction patterns without treating every unusual customer action as fraud. A single risk score is not enough: an analyst also needs context, traceable signals and a review trail.”
 
-The problem is that payment platforms have to detect suspicious transactions quickly, but simply blocking unusual transactions creates false positives and hurts genuine customers.
+## 0:35–1:15 — What I built
 
-So the goal of my project is to estimate transaction risk, explain the major risk signals, and recommend a bounded next action."
+“I built SENTINEL AI, an AI-assisted fraud and payment-risk intelligence prototype. It brings transaction screening, a retrieval-grounded investigation assistant, simulated device anomaly analysis and analyst audit history into one Streamlit workspace.
 
-## 0:30–1:20 — Solution
+The prototype uses synthetic data. It is not connected to Razorpay or a live payment system and it never executes payment decisions.”
 
-"The system takes transaction-level signals such as amount, transaction velocity, failed attempts, account age, device changes, international status and whether the device is new.
+## 1:15–2:20 — Transaction screening demo
 
-A Random Forest model converts these signals into a probability of risk.
+“I’ll start with Fraud Analysis. The input includes amount, transaction velocity, failed attempts, account age, device changes, international status and new-device status.
 
-That probability is converted into a 0-to-100 risk score and grouped into Low, Medium or High Risk."
+A Random Forest model trained on generated examples estimates a risk probability. The interface shows the risk band and the transparent rule signals that were triggered. The score and rule signals are separate: the rules are readable screening indicators, not SHAP explanations or proof of fraud.
 
-## 1:20–2:40 — Live Demo
+Next, Batch Screening accepts a CSV using the same seven required fields, scores up to 10,000 rows and lets me export the enriched results.”
 
-"Here is the application.
+## 2:20–3:10 — Investigation assistant
 
-I can enter a transaction amount and behavioral signals.
+“The AI Investigation Assistant retrieves relevant sections from a local Markdown fraud playbook using TF-IDF and cosine similarity. It works locally without an API key. If an analyst supplies their own OpenAI API key, the retrieved context can be passed to an optional LLM for a grounded draft response.
 
-For a normal transaction, the system can return a low risk score and recommend allowing the transaction while monitoring it.
+The assistant is an analyst aid. It is instructed to stay within retrieved context, state uncertainty and avoid final payment decisions.”
 
-Now I will increase suspicious signals such as high velocity, multiple failed attempts, a new account, and multiple device changes.
+## 3:10–3:45 — IoT and review workflow
 
-The score increases and the system can recommend step-up verification or manual review.
+“The IoT Signal Lab generates clearly labelled synthetic device telemetry and uses Isolation Forest to flag unusual patterns. These are simulated events, not physical sensor readings.
 
-Importantly, the interface also shows why the transaction was flagged. This makes the model output easier for a reviewer to understand."
+Medium- and high-risk transaction assessments can be reviewed in Case Review. An analyst can save an outcome and note, and the assessment and notes are stored in SQLite for the Audit & History page.”
 
-## 2:40–3:30 — Technical Architecture
+## 3:45–4:30 — Engineering
 
-"The application is built with Python and Streamlit.
+“The app is built with Python, Streamlit, pandas, NumPy, scikit-learn and Plotly. The intelligence services are separated into their own module. The repository includes a Dockerfile, environment-variable example, pytest tests and a GitHub Actions workflow. The UI also includes a system architecture view and a documented prototype boundary.”
 
-The model is a Random Forest classifier from scikit-learn.
+## 4:30–5:00 — Limitations and next steps
 
-The training data is synthetic and generated with a fixed seed so the experiment is reproducible.
+“The model is trained on synthetic labels, so its held-out metrics do not establish real-world fraud performance. The local TF-IDF retriever is intentionally lightweight, the IoT stream is simulated, and SQLite needs persistent storage when hosted.
 
-I use a train-test split and report precision, recall and F1 score on the held-out test set.
+A production path would require governed and representative data, calibration, security and access controls, privacy review, monitoring, durable managed storage, and integration testing with approved payment systems. Human review would remain part of the decision process.”
 
-The final decision is not an unconstrained AI action. The ML score is combined with transparent rules for explanations and bounded recommendations."
+## Closing
 
-## 3:30–4:20 — Challenges
-
-"One challenge was balancing model prediction with explainability.
-
-A pure black-box score would not tell a risk analyst why a transaction was suspicious. I solved this by keeping the ML probability for scoring and using explicit risk signals to provide human-readable explanations.
-
-Another challenge was avoiding overclaiming performance. Since this prototype uses synthetic data, I report test-set metrics but clearly state that the model is not production-ready."
-
-## 4:20–5:00 — Closing
-
-"The next version would use real anonymized transaction data, calibrated thresholds based on false-positive cost, drift monitoring, audit logs and a human-review workflow.
-
-The key idea is simple: detect risk early, explain why it was detected, and take the safest bounded action.
-
-Thank you."
+“The core idea behind SENTINEL AI is to connect risk scoring with context and accountability: detect unusual patterns, explain the available signals, retrieve relevant guidance and keep a review trail—without pretending a prototype can make financial decisions.”

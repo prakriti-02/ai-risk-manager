@@ -3,3 +3,5 @@ pandas
 numpy
 scikit-learn
 plotly
+openai>=1.30.0
+pytest>=8.0.0
