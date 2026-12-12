@@ -35,3 +35,16 @@ def test_analyst_note_roundtrip(tmp_path, monkeypatch):
     notes = si.recent_notes(1)
     assert len(notes) == 1
     assert notes.iloc[0]["case_id"] == "TXN-000001"
+
+def test_rag_top_k_is_bounded_by_loaded_playbook():
+    docs = si.retrieve_context("human review", top_k=100)
+    assert len(docs) <= len(si.load_knowledge())
+
+def test_assistant_rejects_empty_and_oversized_questions():
+    empty, empty_sources, empty_mode = si.generate_assistant_response("   ")
+    long, long_sources, long_mode = si.generate_assistant_response("x" * 1201)
+    assert "enter a question" in empty.lower()
+    assert empty_mode == "local-rag"
+    assert "1,200" in long
+    assert long_mode == "input-validation"
+    assert empty_sources == [] and long_sources == []
