@@ -78,7 +78,7 @@ flowchart TD
 
 ### 2. RAG + optional LLM investigation copilot
 
-- A local fraud playbook contains guidance on velocity, device changes, payment failures, human review, model drift and telemetry.
+- The editable `knowledge_base/fraud_playbook.md` is loaded at runtime and contains guidance on velocity, device changes, payment failures, human review, model drift and telemetry.
 - TF-IDF retrieval ranks relevant snippets before response generation.
 - If the analyst supplies an OpenAI API key, the app can pass retrieved context to an optional LLM (default model: `gpt-4o-mini`; configurable with `SENTINEL_LLM_MODEL`).
 - Without a key, local retrieval still works.
@@ -95,7 +95,7 @@ flowchart TD
 
 ### 4. Persistent case and audit records
 
-- SQLite stores assessment payloads and analyst notes across Streamlit reruns and local app restarts.
+- SQLite stores individual assessments, explicitly saved batch screenings and analyst notes across Streamlit reruns and local app restarts.
 - The database path can be changed with `SENTINEL_DB_PATH`.
 - Cloud hosting requires a persistent disk or managed database; ephemeral container filesystems may lose SQLite data after restarts or redeploys.
 
@@ -214,7 +214,7 @@ A production-grade system would need representative and lawfully sourced data, s
 - [x] Optional LLM-assisted investigation response.
 - [x] Synthetic IoT telemetry and Isolation Forest anomaly lab.
 - [x] SQLite persistence for assessments and analyst notes.
-- [x] Initial automated tests for core intelligence services.
+- [x] Automated tests for RAG playbook loading, IoT simulation, assessment persistence and analyst-note persistence.
 - [ ] Run and expand automated tests in CI.
 - [ ] Add secure analyst authentication and role-based access.
 - [ ] Add managed database and authenticated event ingestion.
