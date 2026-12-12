@@ -107,12 +107,12 @@ with st.sidebar:
         if quick_submit:
             try:
                 z=assess(pd.DataFrame([dict(amount=a,velocity=v,failed_attempts=f,account_age_days=age,device_changes=d,international=int(intl=="Yes"),new_device=int(nd=="Yes"))])).iloc[0].to_dict()
-                st.session_state.latest=z; st.session_state.history.insert(0,z); st.session_state.history=st.session_state.history[:500]; save_assessment(z)
+                z=save_assessment(z); st.session_state.latest=z; st.session_state.history.insert(0,z); st.session_state.history=st.session_state.history[:500]
                 st.success(f"{z['risk_level']} RISK · {z['risk_score']}/100")
             except ValueError as e: st.error(str(e))
 
 hist=pd.DataFrame(st.session_state.history)
-if not hist.empty: hist["case_id"]=[f"TXN-{10001+i}" for i in range(len(hist))]
+if not hist.empty and "case_id" not in hist.columns: hist["case_id"]=[f"TXN-{10001+i}" for i in range(len(hist))]
 st.markdown('<div class="hero"><div class="kicker">◈ PAYMENT INTELLIGENCE / SECURITY OPERATIONS</div><h1>Fraud signals. Clear decisions.</h1><p>AI-assisted transaction screening · Explainable risk signals · Human-led case review</p></div>',unsafe_allow_html=True)
 
 if page=="Overview":
@@ -148,7 +148,7 @@ elif page=="Fraud Analysis":
     if submit:
         try:
             result=assess(pd.DataFrame([dict(amount=amount,velocity=velocity,failed_attempts=failed,account_age_days=age,device_changes=devices,international=int(intl=="Yes"),new_device=int(newdev=="Yes"))])).iloc[0].to_dict()
-            st.session_state.latest=result; st.session_state.history.insert(0,result); st.session_state.history=st.session_state.history[:500]; save_assessment(result)
+            result=save_assessment(result); st.session_state.latest=result; st.session_state.history.insert(0,result); st.session_state.history=st.session_state.history[:500]
         except ValueError as e: st.error(str(e))
     latest=st.session_state.latest
     if latest:
