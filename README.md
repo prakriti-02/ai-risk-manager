@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/sentinel-hero.svg" alt="SENTINEL AI — AI-powered fraud and payment risk intelligence" width="100%" />
+<img src="assets/sentinel-animated.svg" alt="Animated 3D-style Sentinel AI security shield" width="100%" />
 
 # SENTINEL AI
 ### AI-Powered Fraud & Payment Risk Intelligence
