@@ -1,240 +1,246 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-import plotly.graph_objects as go
 import plotly.express as px
+import plotly.graph_objects as go
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import precision_score, recall_score, f1_score, confusion_matrix
 
-st.set_page_config(page_title="AI Risk Manager | Command Center", page_icon="🛡️", layout="wide", initial_sidebar_state="expanded")
-
-FEATURES = ["amount", "velocity", "failed_attempts", "account_age_days", "device_changes", "international", "new_device"]
-DISPLAY = {"amount":"Transaction amount", "velocity":"Transactions / 10 min", "failed_attempts":"Failed attempts", "account_age_days":"Account age (days)", "device_changes":"Device changes", "international":"International", "new_device":"New device"}
+st.set_page_config(page_title="Sentinel AI | Fraud Intelligence",page_icon="◈",layout="wide",initial_sidebar_state="expanded")
+FEATURES=["amount","velocity","failed_attempts","account_age_days","device_changes","international","new_device"]
+LABELS={"amount":"Transaction amount","velocity":"Transactions / 10 min","failed_attempts":"Failed attempts","account_age_days":"Account age","device_changes":"Device changes","international":"International","new_device":"New device"}
 
 @st.cache_resource
-def build_model():
-    rng = np.random.default_rng(42)
-    n = 5000
-    amount = rng.lognormal(mean=7.0, sigma=1.0, size=n)
-    velocity = rng.poisson(2.2, n)
-    failed = rng.poisson(0.8, n)
-    age = rng.integers(1, 1800, n)
-    devices = rng.poisson(0.35, n)
-    intl = rng.binomial(1, 0.18, n)
-    new = rng.binomial(1, 0.22, n)
-    amount_limit = float(np.percentile(amount, 90))
-    signal = (0.55*(amount > amount_limit) + 0.75*(velocity >= 6) + 0.65*(failed >= 3)
-              + 0.55*(age < 30) + 0.70*(devices >= 2) + 0.45*intl + 0.55*new
-              + rng.normal(0, 0.35, n))
-    y = (signal > 1.45).astype(int)
-    X = pd.DataFrame({"amount":amount, "velocity":velocity, "failed_attempts":failed,
-                      "account_age_days":age, "device_changes":devices, "international":intl, "new_device":new})
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
-    model = RandomForestClassifier(n_estimators=180, max_depth=9, class_weight="balanced", random_state=42, n_jobs=-1)
-    model.fit(X_train, y_train)
-    pred = (model.predict_proba(X_test)[:,1] >= 0.5).astype(int)
-    metrics = {"precision":precision_score(y_test,pred,zero_division=0),
-               "recall":recall_score(y_test,pred,zero_division=0),
-               "f1":f1_score(y_test,pred,zero_division=0),
-               "matrix":confusion_matrix(y_test,pred).tolist(),
-               "test_size":len(y_test)}
-    return model, metrics, amount_limit
-
-model, metrics, AMOUNT_LIMIT = build_model()
+def train():
+    r=np.random.default_rng(42); n=5000
+    a=r.lognormal(7,1,n); v=r.poisson(2.2,n); f=r.poisson(.8,n); age=r.integers(1,1800,n); d=r.poisson(.35,n); i=r.binomial(1,.18,n); nd=r.binomial(1,.22,n)
+    limit=float(np.percentile(a,90))
+    signal=.55*(a>limit)+.75*(v>=6)+.65*(f>=3)+.55*(age<30)+.7*(d>=2)+.45*i+.55*nd+r.normal(0,.35,n)
+    y=(signal>1.45).astype(int)
+    X=pd.DataFrame(dict(amount=a,velocity=v,failed_attempts=f,account_age_days=age,device_changes=d,international=i,new_device=nd))
+    xt,xv,yt,yv=train_test_split(X,y,test_size=.25,random_state=42,stratify=y)
+    m=RandomForestClassifier(n_estimators=180,max_depth=9,class_weight="balanced",random_state=42,n_jobs=-1).fit(xt,yt)
+    p=(m.predict_proba(xv)[:,1]>=.5).astype(int)
+    return m,{"precision":precision_score(yv,p,zero_division=0),"recall":recall_score(yv,p,zero_division=0),"f1":f1_score(yv,p,zero_division=0),"matrix":confusion_matrix(yv,p),"test_size":len(yv)},limit
+model,metrics,LIMIT=train()
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
-:root{--bg:#070b13;--surface:#101827;--line:rgba(135,164,196,.16);--muted:#8293aa;--cyan:#4de1d2;--blue:#6b8cff;}
-.stApp{background:radial-gradient(ellipse at 82% -8%,rgba(48,91,180,.24),transparent 35%),radial-gradient(ellipse at 0% 15%,rgba(22,170,157,.12),transparent 32%),#070b13;color:#edf4ff;font-family:'Manrope',sans-serif}
-[data-testid="stSidebar"]{background:linear-gradient(180deg,#0d1523,#080e18);border-right:1px solid var(--line)}
-.block-container{padding:2rem 2.3rem 3rem;max-width:1600px}
-header[data-testid="stHeader"]{background:transparent}
-.hero{position:relative;overflow:hidden;padding:34px 36px;border:1px solid rgba(107,140,255,.28);border-radius:24px;background:linear-gradient(115deg,rgba(20,36,62,.98),rgba(11,23,37,.94) 58%,rgba(11,44,49,.92));margin-bottom:22px;box-shadow:0 22px 70px rgba(0,0,0,.22)}
-.hero:after{content:"";position:absolute;width:340px;height:340px;right:-85px;top:-180px;border:1px solid rgba(77,225,210,.25);border-radius:50%;box-shadow:0 0 0 35px rgba(77,225,210,.025),0 0 0 75px rgba(77,225,210,.02)}
-.hero h1{font-size:2.45rem;letter-spacing:-.07em;font-weight:800;margin:5px 0 0;color:#f5f8ff}
-.hero p{color:#a7b9d2;margin:.55rem 0 0;font-size:.95rem}
-.hero-kicker{font:500 .72rem 'DM Mono',monospace;letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
-.kpi{position:relative;background:linear-gradient(145deg,rgba(22,34,54,.96),rgba(12,21,35,.96));border:1px solid var(--line);padding:19px 20px;border-radius:18px;min-height:112px;box-shadow:inset 0 1px rgba(255,255,255,.035);transition:transform .2s,border-color .2s}
-.kpi:hover{transform:translateY(-3px);border-color:rgba(77,225,210,.42)}
-.kpi-label{color:#8fa2bd;font:500 .7rem 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.13em}
-.kpi-value{font-size:1.55rem;font-weight:800;letter-spacing:-.04em;color:#f3f7ff;margin-top:12px}
-.panel{background:linear-gradient(145deg,rgba(19,31,49,.94),rgba(12,21,34,.96));border:1px solid var(--line);border-radius:19px;padding:20px 22px;margin:10px 0;box-shadow:0 12px 35px rgba(0,0,0,.12)}
-.small-muted{color:var(--muted);font-size:.88rem}
-div.stButton>button,div.stDownloadButton>button{border-radius:12px;border:1px solid rgba(77,225,210,.48);background:linear-gradient(110deg,#126c70,#245b91);color:white;font-weight:800;min-height:2.8rem;transition:all .2s}
-div.stButton>button:hover,div.stDownloadButton>button:hover{background:linear-gradient(110deg,#168d89,#376fbd);border-color:#70f4df;color:white;transform:translateY(-1px)}
-[data-testid="stMetric"]{background:rgba(19,31,49,.9);border:1px solid var(--line);padding:15px;border-radius:15px}
-[data-testid="stTabs"] button{font-weight:700;color:#9fb0c7}
-[data-testid="stTabs"] button[aria-selected="true"]{color:#58e5d5;border-bottom:2px solid #58e5d5}
-[data-testid="stDataFrame"],[data-testid="stFileUploader"]{border:1px solid var(--line);border-radius:15px;overflow:hidden}
-input,textarea,[data-baseweb="select"]{border-radius:10px!important}
-h1,h2,h3{color:#edf4ff;letter-spacing:-.035em}
-hr{border-color:var(--line)}
-@media(max-width:800px){.block-container{padding:1rem}.hero{padding:24px}.hero h1{font-size:1.8rem}.kpi-value{font-size:1.2rem}}
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800;900&display=swap');
+:root{--line:rgba(145,170,205,.15);--muted:#8294ad;--cyan:#55ead7}
+.stApp{background:radial-gradient(ellipse at 85% 0%,rgba(51,93,190,.2),transparent 34%),radial-gradient(ellipse at 0% 30%,rgba(18,160,145,.1),transparent 28%),#080d17;color:#edf4ff;font-family:'Manrope',sans-serif}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#101b2c,#090f1b);border-right:1px solid var(--line)}
+.block-container{max-width:1580px;padding:1.8rem 2.4rem 3rem} header[data-testid="stHeader"]{background:transparent}
+.brand{font:500 .68rem 'DM Mono';letter-spacing:.22em;color:#58e8d6}.brandname{font-size:1.4rem;font-weight:900;letter-spacing:-.06em}
+.hero{padding:30px 34px;border:1px solid rgba(111,145,255,.23);border-radius:23px;background:linear-gradient(112deg,#152743,#0c192a 60%,#0a3132);margin-bottom:24px;position:relative;overflow:hidden;box-shadow:0 24px 70px #0004}
+.hero:after{content:"";position:absolute;width:300px;height:300px;right:-90px;top:-170px;border:1px solid #55ead744;border-radius:50%;box-shadow:0 0 0 38px #55ead708,0 0 0 78px #55ead706}
+.hero h1{font-size:2.3rem;font-weight:900;letter-spacing:-.075em;margin:.35rem 0;color:#f7f9ff}.hero p{color:#a9bad1;margin:0}
+.kicker{font:500 .68rem 'DM Mono';letter-spacing:.19em;color:var(--cyan);text-transform:uppercase}
+.page-title{font-size:1.85rem;font-weight:900;letter-spacing:-.065em;margin:.1rem 0;color:#f5f8ff}.page-sub{color:#91a4be;font-size:.88rem;margin-bottom:1.3rem}
+.kpi{background:linear-gradient(145deg,#18273ef7,#0d1726);border:1px solid var(--line);padding:18px 19px;border-radius:17px;min-height:105px;transition:.2s}.kpi:hover{transform:translateY(-3px);border-color:#55ead766}
+.kpi-label,.panel-label{color:#8da2bf;font:500 .66rem 'DM Mono';text-transform:uppercase;letter-spacing:.13em}.kpi-value{font-size:1.55rem;font-weight:900;letter-spacing:-.05em;color:#f4f8ff;margin-top:12px}
+.panel{background:linear-gradient(145deg,#132033f5,#0c1523);border:1px solid var(--line);border-radius:18px;padding:19px 21px;margin:9px 0;box-shadow:0 12px 35px #0002}
+.big-number{font-size:2rem;font-weight:900;letter-spacing:-.06em;color:#f4f8ff}.small-muted{color:var(--muted);font-size:.84rem}
+.status{display:inline-block;border:1px solid #55ead744;border-radius:30px;padding:5px 10px;color:#65ead9;font:500 .65rem 'DM Mono'}
+div.stButton>button,div.stDownloadButton>button{border-radius:11px;border:1px solid #55ead766;background:linear-gradient(110deg,#126e70,#285b98);color:white;font-weight:800;min-height:2.65rem}
+div.stButton>button:hover,div.stDownloadButton>button:hover{background:linear-gradient(110deg,#168d89,#3b70bd);color:white}
+[data-testid="stMetric"]{background:#131f31e6;border:1px solid var(--line);padding:14px;border-radius:14px}
+[data-testid="stDataFrame"],[data-testid="stFileUploader"]{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+h1,h2,h3{color:#edf4ff;letter-spacing:-.04em}hr{border-color:var(--line)}
+@media(max-width:800px){.block-container{padding:1rem}.hero{padding:23px}.hero h1{font-size:1.7rem}}
 </style>
-""", unsafe_allow_html=True)
+""",unsafe_allow_html=True)
 
-st.markdown('<div class="hero"><div class="hero-kicker">◈ PAYMENT INTELLIGENCE / LIVE WORKSPACE</div><h1>AI RISK MANAGER</h1><p>Intelligent transaction screening · Explainable risk signals · Human-in-the-loop decisions</p></div>', unsafe_allow_html=True)
+if "history" not in st.session_state: st.session_state.history=[]
+if "latest" not in st.session_state: st.session_state.latest=None
+if "notes" not in st.session_state: st.session_state.notes=[]
+
+def assess(df):
+    x=df[FEATURES].copy()
+    for c in FEATURES: x[c]=pd.to_numeric(x[c],errors="coerce")
+    x=x.replace([np.inf,-np.inf],np.nan)
+    if x.isna().any().any(): raise ValueError("Missing or non-numeric transaction values.")
+    if (x[["amount","account_age_days"]]<=0).any().any() or (x[["velocity","failed_attempts","device_changes"]]<0).any().any(): raise ValueError("Amount and account age must be positive; counts cannot be negative.")
+    x["international"]=x["international"].astype(int); x["new_device"]=x["new_device"].astype(int)
+    probs=model.predict_proba(x)[:,1]; out=[]
+    for (_,row),prob in zip(x.iterrows(),probs):
+        score=round(float(prob)*100,1); level="HIGH" if score>=70 else "MEDIUM" if score>=40 else "LOW"
+        reasons=[]
+        if row.amount>LIMIT: reasons.append("Amount above synthetic training threshold")
+        if row.velocity>=6: reasons.append("High transaction velocity")
+        if row.failed_attempts>=3: reasons.append("Repeated failed payment attempts")
+        if row.account_age_days<30: reasons.append("Recently created account")
+        if row.device_changes>=2: reasons.append("Multiple device changes")
+        if row.international: reasons.append("International transaction")
+        if row.new_device: reasons.append("New device detected")
+        out.append({"risk_score":score,"risk_level":level,"recommended_action":{"HIGH":"Hold for manual review","MEDIUM":"Step-up verification","LOW":"Allow and monitor"}[level],"risk_signals":"; ".join(reasons) or "No configured rule-based signals"})
+    return pd.concat([x.reset_index(drop=True),pd.DataFrame(out)],axis=1)
+
+def header(title,sub,n):
+    st.markdown(f'<div class="kicker">{n} / SENTINEL WORKSPACE</div><div class="page-title">{title}</div><div class="page-sub">{sub}</div>',unsafe_allow_html=True)
+def tile(col,label,value,sub=""):
+    col.markdown(f'<div class="kpi"><div class="kpi-label">{label}</div><div class="kpi-value">{value}</div><div class="small-muted">{sub}</div></div>',unsafe_allow_html=True)
+def theme(fig,h=330):
+    fig.update_layout(paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="rgba(0,0,0,0)",font_color="#dce8f7",height=h,margin=dict(l=12,r=12,t=45,b=12))
+    return fig
 
 with st.sidebar:
-    st.markdown("## ◈ Control panel")
-    st.caption("Configure a transaction and run the risk engine.")
-    with st.form("risk_form"):
-        amount = st.number_input("Transaction amount (₹)", min_value=1.0, max_value=10000000.0, value=2500.0, step=500.0)
-        velocity = st.number_input("Transactions in last 10 min", min_value=0, max_value=500, value=2)
-        failed = st.number_input("Failed payment attempts", min_value=0, max_value=100, value=0)
-        age = st.number_input("Account age (days)", min_value=1, max_value=20000, value=180)
-        devices = st.number_input("Device changes in 24h", min_value=0, max_value=100, value=0)
-        intl = st.selectbox("International transaction", ["No","Yes"])
-        new_device = st.selectbox("New device", ["No","Yes"])
-        submitted = st.form_submit_button("⚡ ASSESS TRANSACTION", use_container_width=True)
+    st.markdown('<div class="brand">◈ SENTINEL SYSTEMS</div><div class="brandname">SENTINEL <span style="color:#55ead7">AI</span></div><div class="small-muted">Fraud intelligence platform</div>',unsafe_allow_html=True)
+    st.markdown("---")
+    page=st.radio("WORKSPACE",["Command Center","Fraud Analysis","Transaction Explorer","Case Review","Batch Screening","Model Lab","System Architecture"])
+    st.markdown("---")
+    st.markdown('<span class="status">● MODEL ONLINE</span>',unsafe_allow_html=True)
+    st.caption("Random Forest · Synthetic training data")
+    with st.expander("Quick transaction screen"):
+        with st.form("quick"):
+            a=st.number_input("Amount (₹)",1.0,10000000.0,2500.0,500.0); v=st.number_input("Transactions / 10 min",0,500,2)
+            f=st.number_input("Failed attempts",0,100,0); age=st.number_input("Account age (days)",1,20000,180)
+            d=st.number_input("Device changes",0,100,0); intl=st.selectbox("International",["No","Yes"]); nd=st.selectbox("New device",["No","Yes"])
+            go=st.form_submit_button("ASSESS TRANSACTION",use_container_width=True)
+        if go:
+            try:
+                z=assess(pd.DataFrame([dict(amount=a,velocity=v,failed_attempts=f,account_age_days=age,device_changes=d,international=int(intl=="Yes"),new_device=int(nd=="Yes"))])).iloc[0].to_dict()
+                st.session_state.latest=z; st.session_state.history.insert(0,z); st.session_state.history=st.session_state.history[:500]
+                st.success(f"{z['risk_level']} RISK · {z['risk_score']}/100")
+            except ValueError as e: st.error(str(e))
 
-def assess(frame):
-    clean = frame[FEATURES].copy()
-    for col in FEATURES:
-        clean[col] = pd.to_numeric(clean[col], errors="coerce")
-    clean = clean.replace([np.inf,-np.inf], np.nan)
-    if clean.isna().any().any():
-        raise ValueError("Some transaction fields are missing or not numeric.")
-    if (clean[["amount","account_age_days"]] <= 0).any().any() or (clean[["velocity","failed_attempts","device_changes"]] < 0).any().any():
-        raise ValueError("Amount and account age must be positive; activity counts cannot be negative.")
-    clean["international"] = clean["international"].astype(int)
-    clean["new_device"] = clean["new_device"].astype(int)
-    probs = model.predict_proba(clean[FEATURES])[:,1]
-    rows=[]
-    for (_, row), prob in zip(clean.iterrows(), probs):
-        score = round(float(prob)*100,1)
-        level = "HIGH" if score >= 70 else ("MEDIUM" if score >= 40 else "LOW")
-        action = {"HIGH":"Hold for manual review","MEDIUM":"Step-up verification","LOW":"Allow and monitor"}[level]
-        reasons=[]
-        if row.amount > AMOUNT_LIMIT: reasons.append(f"Amount above synthetic training threshold (₹{AMOUNT_LIMIT:,.0f})")
-        if row.velocity >= 6: reasons.append("High transaction velocity (6+ in 10 minutes)")
-        if row.failed_attempts >= 3: reasons.append("Repeated failed payment attempts")
-        if row.account_age_days < 30: reasons.append("Recently created account (under 30 days)")
-        if row.device_changes >= 2: reasons.append("Multiple device changes in 24 hours")
-        if row.international == 1: reasons.append("International transaction")
-        if row.new_device == 1: reasons.append("New device detected")
-        rows.append({"risk_score":score,"risk_level":level,"recommended_action":action,
-                     "risk_signals":"; ".join(reasons) if reasons else "No configured rule-based signals"})
-    result = clean.reset_index(drop=True).copy()
-    return pd.concat([result,pd.DataFrame(rows)],axis=1)
+hist=pd.DataFrame(st.session_state.history)
+if not hist.empty: hist["case_id"]=[f"TXN-{10001+i}" for i in range(len(hist))]
+st.markdown('<div class="hero"><div class="kicker">◈ PAYMENT INTELLIGENCE / SECURITY OPERATIONS</div><h1>Fraud signals. Clear decisions.</h1><p>AI-assisted transaction screening · Explainable risk signals · Human-led case review</p></div>',unsafe_allow_html=True)
 
-if "history" not in st.session_state: st.session_state.history = []
-if submitted:
-    single = pd.DataFrame([{"amount":amount,"velocity":velocity,"failed_attempts":failed,"account_age_days":age,
-                            "device_changes":devices,"international":int(intl=="Yes"),"new_device":int(new_device=="Yes")}])
-    try:
-        result = assess(single).iloc[0].to_dict()
-        st.session_state.latest = result
-        st.session_state.history.insert(0, result)
-        st.session_state.history = st.session_state.history[:100]
-    except ValueError as e:
-        st.error(str(e))
+if page=="Command Center":
+    header("Command Center","Your operational snapshot across the current screening session.","01")
+    total=len(hist); high=int((hist.risk_level=="HIGH").sum()) if total else 0; med=int((hist.risk_level=="MEDIUM").sum()) if total else 0
+    cs=st.columns(4); tile(cs[0],"SCREENED",f"{total:,}","This session"); tile(cs[1],"HIGH-RISK FLAGS",high,"Manual review"); tile(cs[2],"MEDIUM-RISK FLAGS",med,"Step-up verification"); tile(cs[3],"AVG RISK SCORE",f"{hist.risk_score.mean():.1f}" if total else "—","Current session")
+    l,r=st.columns([1.3,1])
+    with l:
+        st.markdown('<div class="panel-label">RISK DISTRIBUTION</div>',unsafe_allow_html=True)
+        if total:
+            counts=hist.risk_level.value_counts().reindex(["LOW","MEDIUM","HIGH"],fill_value=0)
+            fig=px.pie(names=counts.index,values=counts.values,hole=.72,color=counts.index,color_discrete_map={"LOW":"#35c99b","MEDIUM":"#f3bd55","HIGH":"#ff647c"})
+            fig.update_layout(annotations=[dict(text=f"{total}<br>SCREENED",x=.5,y=.5,showarrow=False,font=dict(size=22,color="white"))],legend=dict(orientation="h",y=-.1))
+            st.plotly_chart(theme(fig),use_container_width=True)
+        else: st.info("No activity yet. Open Fraud Analysis to screen your first transaction.")
+    with r:
+        st.markdown('<div class="panel-label">MODEL HEALTH</div><div class="panel"><span class="status">● READY</span><div class="big-number">Random Forest</div><div class="small-muted">180 estimators · 7 input signals</div></div>',unsafe_allow_html=True)
+        st.metric("Held-out precision",f"{metrics['precision']:.1%}"); st.metric("Held-out recall",f"{metrics['recall']:.1%}")
+    st.subheader("Recent screening activity")
+    if total: st.dataframe(hist[["case_id","risk_score","risk_level","recommended_action","amount","velocity"]].head(10),use_container_width=True,hide_index=True)
+    else: st.caption("Newly screened transactions will appear here.")
 
-latest = st.session_state.get("latest")
-history = pd.DataFrame(st.session_state.history)
-
-k1,k2,k3,k4 = st.columns(4)
-for col,label,value in [(k1,"MODEL","Random Forest"),(k2,"TRAINING SAMPLES","5,000 synthetic"),(k3,"TEST PRECISION",f"{metrics['precision']:.1%}"),(k4,"SCREENED THIS SESSION",str(len(history)))]:
-    col.markdown(f'<div class="kpi"><div class="kpi-label">{label}</div><div class="kpi-value">{value}</div></div>',unsafe_allow_html=True)
-
-tabs = st.tabs(["◈ Risk overview","◎ 3D system map","▤ Batch screening","◫ Analytics & model"])
-
-with tabs[0]:
-    left,right = st.columns([1.05,1.3])
-    with left:
-        st.subheader("Latest risk assessment")
-        if latest:
-            color = {"LOW":"#25c99a","MEDIUM":"#f4b942","HIGH":"#ff6378"}[latest["risk_level"]]
-            gauge=go.Figure(go.Indicator(mode="gauge+number",value=latest["risk_score"],number={"suffix":"/100","font":{"color":"#f4fbff","size":36}},
-                title={"text":"AI RISK SCORE","font":{"color":"#a9c2d2","size":15}},
-                gauge={"axis":{"range":[0,100],"tickcolor":"#9bb2c1"},"bar":{"color":color},"bgcolor":"#14283a",
-                       "steps":[{"range":[0,40],"color":"#123d3a"},{"range":[40,70],"color":"#594a26"},{"range":[70,100],"color":"#572d3a"}],
-                       "threshold":{"line":{"color":color,"width":4},"thickness":.8,"value":latest["risk_score"]}}))
-            gauge.update_layout(height=290,margin=dict(l=20,r=20,t=55,b=10),paper_bgcolor="rgba(0,0,0,0)",font_color="#eaf5fb")
-            st.plotly_chart(gauge,use_container_width=True)
-            st.markdown(f'<div class="panel"><div class="small-muted">RISK CLASSIFICATION</div><h2 style="color:{color};margin:.25rem 0">{latest["risk_level"]} RISK</h2><b>{latest["recommended_action"]}</b></div>',unsafe_allow_html=True)
-        else:
-            st.info("Enter transaction details in the left control panel and select Assess Transaction to generate a risk score.")
-    with right:
-        st.subheader("Signal intelligence")
-        if latest:
+elif page=="Fraud Analysis":
+    header("Fraud Analysis","Investigate a transaction and understand why the model considers it risky.","02")
+    st.markdown('<div class="panel-label">TRANSACTION INTELLIGENCE / NEW ASSESSMENT</div>',unsafe_allow_html=True)
+    with st.form("fraud"):
+        x,y,z=st.columns(3)
+        amount=x.number_input("Transaction amount (₹)",1.0,10000000.0,18500.0,500.0); velocity=y.number_input("Transactions in last 10 min",0,500,7); failed=z.number_input("Failed payment attempts",0,100,2)
+        x,y,z=st.columns(3)
+        age=x.number_input("Account age (days)",1,20000,14); devices=y.number_input("Device changes in 24h",0,100,2); intl=z.selectbox("International transaction",["No","Yes"])
+        newdev=x.selectbox("New device detected",["No","Yes"])
+        submit=st.form_submit_button("◈ RUN FRAUD ANALYSIS",use_container_width=True)
+    if submit:
+        try:
+            result=assess(pd.DataFrame([dict(amount=amount,velocity=velocity,failed_attempts=failed,account_age_days=age,device_changes=devices,international=int(intl=="Yes"),new_device=int(newdev=="Yes"))])).iloc[0].to_dict()
+            st.session_state.latest=result; st.session_state.history.insert(0,result); st.session_state.history=st.session_state.history[:500]
+        except ValueError as e: st.error(str(e))
+    latest=st.session_state.latest
+    if latest:
+        st.markdown("---"); l,r=st.columns([1,1.25])
+        with l:
+            color={"LOW":"#35c99b","MEDIUM":"#f3bd55","HIGH":"#ff647c"}[latest["risk_level"]]
+            fig=go.Figure(go.Indicator(mode="gauge+number",value=latest["risk_score"],number={"suffix":"/100","font":{"size":38,"color":"white"}},title={"text":"MODEL RISK PROBABILITY","font":{"color":"#9db1ca"}},gauge={"axis":{"range":[0,100]},"bar":{"color":color},"bgcolor":"#142438","steps":[{"range":[0,40],"color":"#153d39"},{"range":[40,70],"color":"#574927"},{"range":[70,100],"color":"#572d3a"}]}))
+            st.plotly_chart(theme(fig,280),use_container_width=True)
+            st.markdown(f'<div class="panel"><div class="panel-label">RISK CLASSIFICATION</div><div class="big-number" style="color:{color}">{latest["risk_level"]} RISK</div><b>{latest["recommended_action"]}</b></div>',unsafe_allow_html=True)
+        with r:
+            st.markdown('<div class="panel-label">EXPLAINABLE RISK SIGNALS</div>',unsafe_allow_html=True)
             signals=[s for s in latest["risk_signals"].split("; ") if s and s!="No configured rule-based signals"]
             if signals:
-                for s in signals: st.markdown(f'<div class="panel">⚠️ {s}</div>',unsafe_allow_html=True)
-            else: st.success("No configured rule-based risk signals were triggered.")
-            st.caption("These are transparent screening rules, not SHAP values or causal explanations.")
-        else:
-            st.markdown('<div class="panel"><h3>How the engine works</h3><p class="small-muted">Seven transaction and account signals enter a Random Forest model. The predicted probability becomes a 0–100 score, then a risk band and a bounded recommendation.</p></div>',unsafe_allow_html=True)
-    st.subheader("Recent screening activity")
-    if not history.empty:
-        st.dataframe(history[["risk_score","risk_level","recommended_action","amount","velocity","failed_attempts"]],use_container_width=True,hide_index=True)
-    else: st.caption("Your screened transactions will appear here during this session.")
+                for i,s in enumerate(signals,1): st.markdown(f'<div class="panel"><span class="kicker">SIGNAL {i:02d}</span><br><b>⚠ {s}</b><div class="small-muted">Configured screening rule triggered</div></div>',unsafe_allow_html=True)
+            else: st.success("No configured rule-based signals were triggered.")
+            st.caption("These are transparent rule checks, not SHAP values or causal explanations.")
+        st.subheader("Assessment details"); st.dataframe(pd.DataFrame([latest]),use_container_width=True,hide_index=True)
+    else: st.info("Fill the assessment form and run the analysis to see risk probability, classification, triggered signals and recommended action.")
 
-with tabs[1]:
-    st.subheader("Interactive 3D architecture")
-    st.caption("Drag to rotate · scroll to zoom · hover over a node for its component name.")
-    nodes=[
-        ("Transaction input",0,0,0),("Feature layer",1,0,0),("Random Forest",2,1,0),
-        ("Risk rules",2,-1,0),("Probability",3,1,0),("Risk signals",3,-1,0),
-        ("Risk score",4,1,0),("Explanation",4,-1,0),("Decision band",5,1,0),
-        ("Recommendation",6,0,0),("Dashboard",7,0,0)]
+elif page=="Transaction Explorer":
+    header("Transaction Explorer","Search, filter and inspect all transactions screened in this session.","03")
+    if hist.empty: st.info("No records yet. Run an assessment first.")
+    else:
+        q=st.text_input("Search transaction details",placeholder="Search HIGH, manual review, etc.")
+        bands=st.multiselect("Risk level",["LOW","MEDIUM","HIGH"],default=["LOW","MEDIUM","HIGH"])
+        view=hist[hist.risk_level.isin(bands)]
+        if q: view=view[view.astype(str).apply(lambda c:c.str.contains(q,case=False,na=False)).any(axis=1)]
+        st.markdown(f'<div class="panel-label">{len(view)} MATCHING RECORDS</div>',unsafe_allow_html=True)
+        st.dataframe(view[["case_id","risk_score","risk_level","recommended_action","amount","velocity","failed_attempts","account_age_days","risk_signals"]],use_container_width=True,hide_index=True)
+        st.download_button("EXPORT FILTERED DATA",view.to_csv(index=False),file_name="sentinel_transactions.csv",mime="text/csv")
+        if not view.empty:
+            selected=st.selectbox("Inspect transaction",view.case_id.tolist()); row=view[view.case_id==selected].iloc[0]
+            a,b=st.columns(2); a.metric("Risk score",f"{row.risk_score}/100"); b.metric("Risk level",row.risk_level)
+            st.write("**Recommended action:**",row.recommended_action); st.write("**Signals:**",row.risk_signals)
+
+elif page=="Case Review":
+    header("Case Review","A human-in-the-loop queue for medium- and high-risk candidates.","04")
+    if hist.empty: st.info("Screen transactions to populate the review queue.")
+    else:
+        queue=hist[hist.risk_level.isin(["HIGH","MEDIUM"])]
+        st.metric("Review candidates",len(queue))
+        if queue.empty: st.success("No medium- or high-risk cases in this session.")
+        else:
+            st.dataframe(queue[["case_id","risk_score","risk_level","recommended_action","amount","risk_signals"]],use_container_width=True,hide_index=True)
+            chosen=st.selectbox("Open case",queue.case_id.tolist()); row=queue[queue.case_id==chosen].iloc[0]
+            st.markdown(f'<div class="panel"><div class="kicker">{chosen}</div><div class="big-number">{row.risk_score}/100</div><b>{row.risk_level} RISK</b><p class="small-muted">{row.risk_signals}</p></div>',unsafe_allow_html=True)
+            with st.form("review_note"):
+                decision=st.selectbox("Analyst outcome",["Needs further verification","Escalate for investigation","False positive / close review","Monitor"])
+                note=st.text_area("Analyst note",placeholder="Document the reason for this review...")
+                save=st.form_submit_button("SAVE REVIEW NOTE")
+            if save: st.session_state.notes.append({"case_id":chosen,"decision":decision,"note":note}); st.success("Review note saved for this session.")
+        if st.session_state.notes: st.subheader("Saved session notes"); st.dataframe(pd.DataFrame(st.session_state.notes),use_container_width=True,hide_index=True)
+
+elif page=="Batch Screening":
+    header("Batch Screening","Upload a CSV, score transactions in bulk and export enriched results.","05")
+    st.write("Required columns: "+", ".join(FEATURES))
+    sample=pd.DataFrame([dict(amount=1500,velocity=1,failed_attempts=0,account_age_days=365,device_changes=0,international=0,new_device=0),dict(amount=25000,velocity=8,failed_attempts=4,account_age_days=7,device_changes=3,international=1,new_device=1)])
+    st.download_button("DOWNLOAD SAMPLE CSV",sample.to_csv(index=False),file_name="sentinel_template.csv",mime="text/csv")
+    file=st.file_uploader("Upload transactions",type=["csv"])
+    if file:
+        try:
+            df=pd.read_csv(file); missing=[c for c in FEATURES if c not in df.columns]
+            if missing: st.error("Missing columns: "+", ".join(missing))
+            elif len(df)>10000: st.error("Maximum 10,000 rows per upload.")
+            else:
+                out=assess(df); counts=out.risk_level.value_counts().reindex(["LOW","MEDIUM","HIGH"],fill_value=0)
+                c=st.columns(4); tile(c[0],"TOTAL",len(out)); tile(c[1],"LOW",counts["LOW"]); tile(c[2],"MEDIUM",counts["MEDIUM"]); tile(c[3],"HIGH",counts["HIGH"])
+                st.dataframe(out,use_container_width=True,hide_index=True)
+                st.download_button("DOWNLOAD SCORED RESULTS",out.to_csv(index=False),file_name="sentinel_scored.csv",mime="text/csv")
+                fig=px.bar(x=counts.index,y=counts.values,color=counts.index,color_discrete_map={"LOW":"#35c99b","MEDIUM":"#f3bd55","HIGH":"#ff647c"},labels={"x":"Risk band","y":"Transactions"},title="Batch risk distribution")
+                st.plotly_chart(theme(fig),use_container_width=True)
+        except Exception as e: st.error(f"CSV processing failed: {e}")
+
+elif page=="Model Lab":
+    header("Model Lab","Inspect model quality, classification errors and feature importance.","06")
+    a,b,c=st.columns(3); a.metric("Precision",f"{metrics['precision']:.2%}"); b.metric("Recall",f"{metrics['recall']:.2%}"); c.metric("F1 score",f"{metrics['f1']:.2%}")
+    l,r=st.columns(2)
+    with l:
+        fig=px.imshow(metrics["matrix"],text_auto=True,labels=dict(x="Predicted",y="Actual",color="Count"),x=["Not flagged","Flagged"],y=["Not flagged","Flagged"],title="Confusion matrix",color_continuous_scale="Teal")
+        st.plotly_chart(theme(fig),use_container_width=True)
+    with r:
+        imp=pd.DataFrame({"Feature":[LABELS[x] for x in FEATURES],"Importance":model.feature_importances_}).sort_values("Importance")
+        fig=px.bar(imp,x="Importance",y="Feature",orientation="h",title="Feature importance",color="Importance",color_continuous_scale="Teal")
+        st.plotly_chart(theme(fig),use_container_width=True)
+    st.markdown('<div class="panel"><div class="panel-label">MODEL CARD</div><h3>Random Forest Classifier</h3><p class="small-muted">180 estimators · max depth 9 · balanced class weights · 7 features · 5,000 synthetic training records.</p></div>',unsafe_allow_html=True)
+    st.warning(f"Metrics use {metrics['test_size']:,} held-out synthetic records and do not establish real-world fraud-detection performance.")
+
+elif page=="System Architecture":
+    header("System Architecture","Explore the screening pipeline from transaction input to analyst decision.","07")
+    nodes=[("Input",0,0,0),("Features",1,0,0),("Random Forest",2,1,0),("Rule engine",2,-1,0),("Probability",3,1,0),("Risk signals",3,-1,0),("Risk score",4,1,0),("Explanation",4,-1,0),("Risk band",5,1,0),("Decision",6,0,0),("Analyst UI",7,0,0)]
     edges=[(0,1),(1,2),(1,3),(2,4),(3,5),(4,6),(5,7),(6,8),(8,9),(7,9),(9,10)]
     fig=go.Figure()
-    for a,b in edges:
-        fig.add_trace(go.Scatter3d(x=[nodes[a][1],nodes[b][1]],y=[nodes[a][2],nodes[b][2]],z=[nodes[a][3],nodes[b][3]],
-            mode="lines",line=dict(color="#28c7a0",width=5),hoverinfo="skip",showlegend=False))
-    fig.add_trace(go.Scatter3d(x=[n[1] for n in nodes],y=[n[2] for n in nodes],z=[n[3] for n in nodes],
-        mode="markers+text",text=[n[0] for n in nodes],textposition="top center",
-        marker=dict(size=10,color=list(range(len(nodes))),colorscale="Teal",line=dict(color="#d8fff5",width=1)),
-        hovertext=[n[0] for n in nodes],hovertemplate="<b>%{hovertext}</b><extra></extra>",showlegend=False))
-    fig.update_layout(height=570,margin=dict(l=0,r=0,t=10,b=0),paper_bgcolor="rgba(0,0,0,0)",
-        scene=dict(bgcolor="rgba(0,0,0,0)",xaxis=dict(visible=False),yaxis=dict(visible=False),zaxis=dict(visible=False),
-                   camera=dict(eye=dict(x=1.7,y=1.6,z=1.2))))
+    for a,b in edges: fig.add_trace(go.Scatter3d(x=[nodes[a][1],nodes[b][1]],y=[nodes[a][2],nodes[b][2]],z=[nodes[a][3],nodes[b][3]],mode="lines",line=dict(color="#39d9c6",width=5),hoverinfo="skip",showlegend=False))
+    fig.add_trace(go.Scatter3d(x=[n[1] for n in nodes],y=[n[2] for n in nodes],z=[n[3] for n in nodes],mode="markers+text",text=[n[0] for n in nodes],textposition="top center",marker=dict(size=10,color=list(range(len(nodes))),colorscale="Teal"),hovertext=[n[0] for n in nodes],hovertemplate="<b>%{hovertext}</b><extra></extra>",showlegend=False))
+    fig.update_layout(paper_bgcolor="rgba(0,0,0,0)",height=570,margin=dict(l=0,r=0,t=10,b=0),scene=dict(bgcolor="rgba(0,0,0,0)",xaxis=dict(visible=False),yaxis=dict(visible=False),zaxis=dict(visible=False)))
     st.plotly_chart(fig,use_container_width=True)
-    st.info("Prototype boundary: the dashboard recommends review actions only. It does not connect to Razorpay, execute payments, or block transactions.")
+    c=st.columns(3); tile(c[0],"INPUT FEATURES","07","Transaction and account signals"); tile(c[1],"CLASSIFIER","RF-180","Random Forest estimators"); tile(c[2],"OUTPUT","0–100","Risk probability score")
+    st.info("Prototype only: no Razorpay integration, live payment feed, payment execution or automatic blocking. Training data is synthetic; human review remains essential.")
 
-with tabs[2]:
-    st.subheader("Bulk transaction screening")
-    st.write("Upload a CSV with these columns: " + ", ".join(FEATURES))
-    template=pd.DataFrame([{"amount":1500,"velocity":1,"failed_attempts":0,"account_age_days":365,"device_changes":0,"international":0,"new_device":0},
-                           {"amount":25000,"velocity":8,"failed_attempts":4,"account_age_days":7,"device_changes":3,"international":1,"new_device":1}])
-    st.download_button("⬇ Download sample CSV template",template.to_csv(index=False),file_name="risk_manager_template.csv",mime="text/csv")
-    uploaded=st.file_uploader("Choose transaction CSV",type=["csv"])
-    if uploaded:
-        try:
-            batch=pd.read_csv(uploaded)
-            missing=[c for c in FEATURES if c not in batch.columns]
-            if missing: st.error("Missing required columns: "+", ".join(missing))
-            elif len(batch)>10000: st.error("For this prototype, upload at most 10,000 rows at a time.")
-            else:
-                batch_result=assess(batch)
-                st.success(f"Screened {len(batch_result):,} transactions.")
-                st.dataframe(batch_result,use_container_width=True,hide_index=True)
-                st.download_button("⬇ Download risk results",batch_result.to_csv(index=False),file_name="risk_screening_results.csv",mime="text/csv")
-                counts=batch_result["risk_level"].value_counts().reindex(["LOW","MEDIUM","HIGH"],fill_value=0)
-                fig=px.bar(x=counts.index,y=counts.values,color=counts.index,color_discrete_map={"LOW":"#25c99a","MEDIUM":"#f4b942","HIGH":"#ff6378"},labels={"x":"Risk band","y":"Transactions"},title="Batch risk distribution")
-                fig.update_layout(paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="rgba(0,0,0,0)",font_color="#eaf5fb",showlegend=False)
-                st.plotly_chart(fig,use_container_width=True)
-        except Exception as e: st.error(f"Could not process this CSV: {e}")
-
-with tabs[3]:
-    st.subheader("Model performance")
-    a,b,c=st.columns(3)
-    a.metric("Precision",f"{metrics['precision']:.2%}")
-    b.metric("Recall",f"{metrics['recall']:.2%}")
-    c.metric("F1 score",f"{metrics['f1']:.2%}")
-    cm=np.array(metrics["matrix"])
-    cm_fig=px.imshow(cm,text_auto=True,labels=dict(x="Predicted",y="Actual",color="Count"),
-                     x=["Low-risk label","High-risk label"],y=["Low-risk label","High-risk label"],title="Confusion matrix")
-    cm_fig.update_layout(paper_bgcolor="rgba(0,0,0,0)",font_color="#eaf5fb")
-    st.plotly_chart(cm_fig,use_container_width=True)
-    imp=pd.DataFrame({"Feature":[DISPLAY[x] for x in FEATURES],"Importance":model.feature_importances_}).sort_values("Importance",ascending=True)
-    imp_fig=px.bar(imp,x="Importance",y="Feature",orientation="h",title="Random Forest feature importance")
-    imp_fig.update_layout(paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="rgba(0,0,0,0)",font_color="#eaf5fb")
-    st.plotly_chart(imp_fig,use_container_width=True)
-    st.caption(f"Evaluation uses {metrics['test_size']:,} held-out records from a generated synthetic dataset. These metrics do not establish real-world fraud-detection performance.")
-
-st.divider()
-st.caption("AI Risk Manager · Defensive prototype · Synthetic training data · Human review remains essential")
+st.markdown("---")
+st.caption("SENTINEL AI · Defensive fraud-screening prototype · Synthetic data · Session-only records · Human review remains essential")
