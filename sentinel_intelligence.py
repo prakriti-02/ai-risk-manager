@@ -60,12 +60,17 @@ def save_assessment(record: dict):
     keys = ["amount", "velocity", "failed_attempts", "account_age_days", "device_changes",
             "international", "new_device", "risk_score", "risk_level", "recommended_action", "risk_signals"]
     values = [record.get(k) for k in keys]
+    payload = dict(record)
     with sqlite3.connect(DB_PATH) as conn:
-        conn.execute("""INSERT INTO assessments
+        cursor = conn.execute("""INSERT INTO assessments
             (created_at, amount, velocity, failed_attempts, account_age_days, device_changes,
              international, new_device, risk_score, risk_level, recommended_action, risk_signals, payload)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            [datetime.now(timezone.utc).isoformat(), *values, json.dumps(record, default=str)])
+            [datetime.now(timezone.utc).isoformat(), *values, json.dumps(payload, default=str)])
+        case_id = f"TXN-{cursor.lastrowid:06d}"
+        payload["case_id"] = case_id
+        conn.execute("UPDATE assessments SET payload=? WHERE id=?", (json.dumps(payload, default=str), cursor.lastrowid))
+    return payload
 
 def recent_assessments(limit: int = 500) -> list[dict]:
     init_db()
