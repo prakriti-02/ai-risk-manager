@@ -335,15 +335,28 @@ elif page=="Audit & History":
 
 elif page=="System Architecture":
     header("System Architecture","Explore the screening pipeline from transaction input to analyst decision.","10")
-    nodes=[("Input",0,0,0),("Features",1,0,0),("Random Forest",2,1,0),("Rule engine",2,-1,0),("Probability",3,1,0),("Risk signals",3,-1,0),("Risk score",4,1,0),("Explanation",4,-1,0),("Risk band",5,1,0),("Decision",6,0,0),("Analyst UI",7,0,0)]
-    edges=[(0,1),(1,2),(1,3),(2,4),(3,5),(4,6),(5,7),(6,8),(8,9),(7,9),(9,10)]
+    nodes=[
+        ("Transaction / CSV",0,0,0),("Validation",1,0,0),("Feature set",2,0,0),
+        ("Random Forest",3,1,0),("Rule checks",3,-1,0),("Risk probability",4,1,0),
+        ("Readable signals",4,-1,0),("Risk band",5,0,0),("Human case review",6,0,0),
+        ("SQLite audit",7,0,0),("TF-IDF retriever",2,3,0),("Fraud playbook",1,3,0),
+        ("Optional OpenAI LLM",4,3,0),("Analyst copilot",5,3,0),
+        ("Synthetic IoT",1,-3,0),("Isolation Forest",3,-3,0),("Anomaly flags",5,-3,0)
+    ]
+    edges=[(0,1),(1,2),(2,3),(2,4),(3,5),(4,6),(5,7),(6,7),(7,8),(8,9),
+           (10,13),(11,10),(10,12),(12,13),(14,15),(15,16),(16,8)]
     fig=go.Figure()
-    for a,b in edges: fig.add_trace(go.Scatter3d(x=[nodes[a][1],nodes[b][1]],y=[nodes[a][2],nodes[b][2]],z=[nodes[a][3],nodes[b][3]],mode="lines",line=dict(color="#39d9c6",width=5),hoverinfo="skip",showlegend=False))
-    fig.add_trace(go.Scatter3d(x=[n[1] for n in nodes],y=[n[2] for n in nodes],z=[n[3] for n in nodes],mode="markers+text",text=[n[0] for n in nodes],textposition="top center",marker=dict(size=10,color=list(range(len(nodes))),colorscale="Teal"),hovertext=[n[0] for n in nodes],hovertemplate="<b>%{hovertext}</b><extra></extra>",showlegend=False))
-    fig.update_layout(paper_bgcolor="rgba(0,0,0,0)",height=570,margin=dict(l=0,r=0,t=10,b=0),scene=dict(bgcolor="rgba(0,0,0,0)",xaxis=dict(visible=False),yaxis=dict(visible=False),zaxis=dict(visible=False)))
+    for a,b in edges:
+        fig.add_trace(go.Scatter3d(x=[nodes[a][1],nodes[b][1]],y=[nodes[a][2],nodes[b][2]],z=[nodes[a][3],nodes[b][3]],mode="lines",line=dict(color="#39d9c6",width=4),hoverinfo="skip",showlegend=False))
+    fig.add_trace(go.Scatter3d(x=[n[1] for n in nodes],y=[n[2] for n in nodes],z=[n[3] for n in nodes],mode="markers+text",text=[n[0] for n in nodes],textposition="top center",marker=dict(size=9,color=list(range(len(nodes))),colorscale="Teal"),hovertext=[n[0] for n in nodes],hovertemplate="<b>%{hovertext}</b><extra></extra>",showlegend=False))
+    fig.update_layout(paper_bgcolor="rgba(0,0,0,0)",height=620,margin=dict(l=0,r=0,t=10,b=0),scene=dict(bgcolor="rgba(0,0,0,0)",xaxis=dict(visible=False),yaxis=dict(visible=False),zaxis=dict(visible=False)))
     st.plotly_chart(fig,use_container_width=True)
-    c=st.columns(3); tile(c[0],"INPUT FEATURES","07","Transaction and account signals"); tile(c[1],"CLASSIFIER","RF-180","Random Forest estimators"); tile(c[2],"OUTPUT","0–100","Risk probability score")
-    st.info("Prototype only: no Razorpay integration, live payment feed, payment execution or automatic blocking. Training data is synthetic; human review remains essential.")
+    st.markdown("**Three connected workflows**")
+    a,b,c=st.columns(3)
+    with a: st.markdown("**Transaction intelligence**"); st.caption("Validated transaction data → Random Forest probability + transparent rule signals → risk band → analyst review → SQLite audit.")
+    with b: st.markdown("**Investigation copilot**"); st.caption("Local fraud playbook → TF-IDF retrieval → optional OpenAI synthesis → cited analyst guidance. Local retrieval works without an API key.")
+    with c: st.markdown("**Device anomaly lab**"); st.caption("Generated telemetry → Isolation Forest → anomaly flags → optional context for human review.")
+    st.info("Prototype only: no Razorpay integration, live payment feed, payment execution or automatic blocking. Training data and IoT telemetry are synthetic; human review remains essential.")
 
 st.markdown("---")
 st.caption("SENTINEL AI · Defensive fraud-screening prototype · Synthetic data · Local SQLite audit history · Human review remains essential")
