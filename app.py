@@ -148,7 +148,7 @@ elif page=="Fraud Analysis":
     if submit:
         try:
             result=assess(pd.DataFrame([dict(amount=amount,velocity=velocity,failed_attempts=failed,account_age_days=age,device_changes=devices,international=int(intl=="Yes"),new_device=int(newdev=="Yes"))])).iloc[0].to_dict()
-            st.session_state.latest=result; st.session_state.history.insert(0,result); st.session_state.history=st.session_state.history[:500]
+            st.session_state.latest=result; st.session_state.history.insert(0,result); st.session_state.history=st.session_state.history[:500]; save_assessment(result)
         except ValueError as e: st.error(str(e))
     latest=st.session_state.latest
     if latest:
