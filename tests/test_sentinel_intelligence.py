@@ -23,3 +23,15 @@ def test_database_roundtrip(tmp_path, monkeypatch):
     saved = si.recent_assessments(1)[0]
     assert saved["risk_level"] == "LOW"
     assert saved["case_id"].startswith("TXN-")
+
+def test_playbook_is_loaded_from_repository():
+    docs = si.load_knowledge()
+    assert docs
+    assert any("Review principles" in d["title"] for d in docs)
+
+def test_analyst_note_roundtrip(tmp_path, monkeypatch):
+    monkeypatch.setattr(si, "DB_PATH", tmp_path / "nested" / "audit.db")
+    si.save_note("TXN-000001", "Monitor", "Reviewed synthetic case")
+    notes = si.recent_notes(1)
+    assert len(notes) == 1
+    assert notes.iloc[0]["case_id"] == "TXN-000001"
