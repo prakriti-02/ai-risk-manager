@@ -45,25 +45,37 @@ model, metrics, AMOUNT_LIMIT = build_model()
 
 st.markdown("""
 <style>
-.stApp {background: radial-gradient(ellipse at 12% 0%, #102b37 0%, #09131e 42%, #080e18 100%); color:#edf5fb;}
-[data-testid="stSidebar"] {background:#0d1b29; border-right:1px solid #20394b;}
-.block-container {padding-top:1.6rem; max-width:1500px;}
-.hero {padding:24px 28px; border:1px solid #23465a; border-radius:20px; background:linear-gradient(120deg,rgba(13,44,57,.95),rgba(15,26,43,.88)); margin-bottom:18px;}
-.hero h1 {font-size:2.15rem; margin:0; color:#f4fbff;}
-.hero p {color:#9bb7c8; margin:.4rem 0 0 0;}
-.kpi {background:linear-gradient(145deg,#14283a,#101d2b); border:1px solid #254358; padding:17px 19px; border-radius:16px; min-height:105px;}
-.kpi-label {color:#9ab3c4; font-size:.82rem; text-transform:uppercase; letter-spacing:.08em;}
-.kpi-value {font-size:1.65rem; font-weight:750; color:#f4fbff; margin-top:7px;}
-.panel {background:rgba(16,31,46,.85); border:1px solid #20394b; border-radius:17px; padding:18px 20px; margin:8px 0;}
-.small-muted {color:#9bb2c1; font-size:.88rem;}
-div.stButton > button {border-radius:11px; border:1px solid #20c9a0; background:#0d806c; color:white; font-weight:700; min-height:2.7rem;}
-div.stButton > button:hover {background:#0fa88b; border-color:#5ce7c7; color:white;}
-[data-testid="stMetric"] {background:#122537; border:1px solid #244258; padding:12px; border-radius:13px;}
-h2,h3 {color:#eaf5fb;}
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--bg:#070b13;--surface:#101827;--line:rgba(135,164,196,.16);--muted:#8293aa;--cyan:#4de1d2;--blue:#6b8cff;}
+.stApp{background:radial-gradient(ellipse at 82% -8%,rgba(48,91,180,.24),transparent 35%),radial-gradient(ellipse at 0% 15%,rgba(22,170,157,.12),transparent 32%),#070b13;color:#edf4ff;font-family:'Manrope',sans-serif}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#0d1523,#080e18);border-right:1px solid var(--line)}
+.block-container{padding:2rem 2.3rem 3rem;max-width:1600px}
+header[data-testid="stHeader"]{background:transparent}
+.hero{position:relative;overflow:hidden;padding:34px 36px;border:1px solid rgba(107,140,255,.28);border-radius:24px;background:linear-gradient(115deg,rgba(20,36,62,.98),rgba(11,23,37,.94) 58%,rgba(11,44,49,.92));margin-bottom:22px;box-shadow:0 22px 70px rgba(0,0,0,.22)}
+.hero:after{content:"";position:absolute;width:340px;height:340px;right:-85px;top:-180px;border:1px solid rgba(77,225,210,.25);border-radius:50%;box-shadow:0 0 0 35px rgba(77,225,210,.025),0 0 0 75px rgba(77,225,210,.02)}
+.hero h1{font-size:2.45rem;letter-spacing:-.07em;font-weight:800;margin:5px 0 0;color:#f5f8ff}
+.hero p{color:#a7b9d2;margin:.55rem 0 0;font-size:.95rem}
+.hero-kicker{font:500 .72rem 'DM Mono',monospace;letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
+.kpi{position:relative;background:linear-gradient(145deg,rgba(22,34,54,.96),rgba(12,21,35,.96));border:1px solid var(--line);padding:19px 20px;border-radius:18px;min-height:112px;box-shadow:inset 0 1px rgba(255,255,255,.035);transition:transform .2s,border-color .2s}
+.kpi:hover{transform:translateY(-3px);border-color:rgba(77,225,210,.42)}
+.kpi-label{color:#8fa2bd;font:500 .7rem 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.13em}
+.kpi-value{font-size:1.55rem;font-weight:800;letter-spacing:-.04em;color:#f3f7ff;margin-top:12px}
+.panel{background:linear-gradient(145deg,rgba(19,31,49,.94),rgba(12,21,34,.96));border:1px solid var(--line);border-radius:19px;padding:20px 22px;margin:10px 0;box-shadow:0 12px 35px rgba(0,0,0,.12)}
+.small-muted{color:var(--muted);font-size:.88rem}
+div.stButton>button,div.stDownloadButton>button{border-radius:12px;border:1px solid rgba(77,225,210,.48);background:linear-gradient(110deg,#126c70,#245b91);color:white;font-weight:800;min-height:2.8rem;transition:all .2s}
+div.stButton>button:hover,div.stDownloadButton>button:hover{background:linear-gradient(110deg,#168d89,#376fbd);border-color:#70f4df;color:white;transform:translateY(-1px)}
+[data-testid="stMetric"]{background:rgba(19,31,49,.9);border:1px solid var(--line);padding:15px;border-radius:15px}
+[data-testid="stTabs"] button{font-weight:700;color:#9fb0c7}
+[data-testid="stTabs"] button[aria-selected="true"]{color:#58e5d5;border-bottom:2px solid #58e5d5}
+[data-testid="stDataFrame"],[data-testid="stFileUploader"]{border:1px solid var(--line);border-radius:15px;overflow:hidden}
+input,textarea,[data-baseweb="select"]{border-radius:10px!important}
+h1,h2,h3{color:#edf4ff;letter-spacing:-.035em}
+hr{border-color:var(--line)}
+@media(max-width:800px){.block-container{padding:1rem}.hero{padding:24px}.hero h1{font-size:1.8rem}.kpi-value{font-size:1.2rem}}
 </style>
 """, unsafe_allow_html=True)
 
-st.markdown('<div class="hero"><h1>🛡️ AI RISK MANAGER</h1><p>PAYMENT INTELLIGENCE COMMAND CENTER · Explainable transaction-risk screening</p></div>', unsafe_allow_html=True)
+st.markdown('<div class="hero"><div class="hero-kicker">◈ PAYMENT INTELLIGENCE / LIVE WORKSPACE</div><h1>AI RISK MANAGER</h1><p>Intelligent transaction screening · Explainable risk signals · Human-in-the-loop decisions</p></div>', unsafe_allow_html=True)
 
 with st.sidebar:
     st.markdown("## ◈ Control panel")
