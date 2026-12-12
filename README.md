@@ -30,10 +30,12 @@ Payment platforms need to identify suspicious activity quickly — without treat
 
 ### What it currently does
 
-- Scores a transaction using seven input features.
-- Classifies the result as **Low**, **Medium**, or **High Risk**.
-- Shows rule-based reasons that help explain suspicious signals.
-- Recommends a bounded next step: allow and monitor, step-up verification, or manual review.
+- Scores individual transactions using seven input features.
+- Provides a dark fintech-style command center with an interactive risk gauge and screening history.
+- Includes an interactive, rotatable 3D system architecture built with Plotly.
+- Supports CSV batch screening, a downloadable template and downloadable scored results.
+- Visualizes risk-band distribution, confusion matrix and Random Forest feature importance.
+- Shows transparent rule-based risk signals and a bounded next step: allow and monitor, step-up verification, or manual review.
 - Reports precision, recall and F1 on a held-out synthetic test split.
 
 <details>
@@ -103,7 +105,7 @@ flowchart TD
 | Thresholds | Low < 40 · Medium 40–69.9 · High ≥ 70 |
 | Evaluation | Precision, recall, F1 and confusion matrix |
 
-The app uses a fixed random seed for reproducibility. The training labels are generated from simulated risk signals; they are not labels from real Razorpay transactions.
+The app uses a fixed random seed for reproducibility. The training labels are generated from simulated risk signals; they are not labels from real Razorpay transactions. The amount explanation threshold is derived from the same synthetic training distribution used to generate the training labels.
 
 ## 🎬 Try the Demo Scenarios
 
@@ -143,7 +145,7 @@ The repository includes two sample scenarios in [sample_demo.txt](sample_demo.tx
 
 ## 📊 Model Evaluation
 
-The app calculates **precision, recall and F1 score** on a held-out synthetic test set and displays the results in the dashboard. It also calculates a confusion matrix internally.
+The app calculates **precision, recall and F1 score** on a held-out synthetic test set and displays the results alongside a confusion matrix and Random Forest feature-importance chart. The dashboard also includes a session-only screening history and a CSV batch-analysis workflow.
 
 > No benchmark accuracy is claimed in this README. Run the application to view the actual metrics produced by the current training run. Synthetic-data performance should not be interpreted as real-world fraud-detection performance.
 
@@ -207,10 +209,9 @@ ai-risk-manager/
 ## 🛣️ What Is Next
 
 - [ ] Deploy the Streamlit application and add a verified live demo link.
-- [ ] Add a transaction history / risk-review table.
-- [ ] Support CSV batch screening with downloadable results.
-- [ ] Align explanation thresholds with model feature logic and add robust model explanations.
-- [ ] Add unit tests, input validation and reproducible model/data versioning.
+- [ ] Persist transaction history and add reviewer authentication / audit trails.
+- [ ] Add unit tests, model versioning and monitoring.
+- [ ] Add SHAP-based explanations and validate thresholds on representative data.
 - [ ] Evaluate on appropriately anonymized, representative transaction data.
 - [ ] Add reviewer workflow, audit logs and monitoring before any production use.
 
@@ -222,6 +223,7 @@ ai-risk-manager/
   <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white"/>
   <img src="https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white"/>
   <img src="https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Plotly-3D%20Visuals-3F4F75?style=flat-square&logo=plotly&logoColor=white"/>
 </p>
 
 ## 👩‍💻 Author
