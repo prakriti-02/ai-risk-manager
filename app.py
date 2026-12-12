@@ -219,7 +219,7 @@ elif page=="Case Review":
     else:
         queue=hist[hist.risk_level.isin(["HIGH","MEDIUM"])]
         st.metric("Review candidates",len(queue))
-        if queue.empty: st.success("No medium- or high-risk cases in this session.")
+        if queue.empty: st.success("No medium- or high-risk saved cases are waiting for review.")
         else:
             st.dataframe(queue[["case_id","risk_score","risk_level","recommended_action","amount","risk_signals"]],use_container_width=True,hide_index=True)
             chosen=st.selectbox("Open case",queue.case_id.tolist()); row=queue[queue.case_id==chosen].iloc[0]
@@ -229,7 +229,8 @@ elif page=="Case Review":
                 note=st.text_area("Analyst note",placeholder="Document the reason for this review...")
                 save=st.form_submit_button("SAVE REVIEW NOTE")
             if save: st.session_state.notes.append({"case_id":chosen,"decision":decision,"note":note}); save_note(chosen,decision,note); st.success("Review note saved to the local audit database.")
-        persisted_notes=recent_notes(500)\n        if not persisted_notes.empty: st.subheader("Saved analyst notes"); st.dataframe(persisted_notes,use_container_width=True,hide_index=True)
+        persisted_notes=recent_notes(500)
+        if not persisted_notes.empty: st.subheader("Saved analyst notes"); st.dataframe(persisted_notes,use_container_width=True,hide_index=True)
 
 elif page=="Batch Screening":
     header("Batch Screening","Upload a CSV, score transactions in bulk and export enriched results.","05")
@@ -322,7 +323,9 @@ elif page=="Audit & History":
     st.subheader("Analyst review notes")
     if notes.empty: st.caption("No analyst notes saved yet.")
     else: st.dataframe(notes,use_container_width=True,hide_index=True)
-    st.download_button("EXPORT AUDIT ASSESSMENTS",audit.to_csv(index=False) if not audit.empty else "case_id,risk_score,risk_level\\n",file_name="sentinel_audit_history.csv",mime="text/csv",use_container_width=True)\n    st.download_button("EXPORT ANALYST NOTES",notes.to_csv(index=False) if not notes.empty else "case_id,decision,note\\n",file_name="sentinel_analyst_notes.csv",mime="text/csv",use_container_width=True)\n    st.caption("SQLite persistence is local to this app instance. A cloud deployment needs a persistent disk or managed database to retain records across restarts.")
+    st.download_button("EXPORT AUDIT ASSESSMENTS",audit.to_csv(index=False) if not audit.empty else "case_id,risk_score,risk_level\\n",file_name="sentinel_audit_history.csv",mime="text/csv",use_container_width=True)
+    st.download_button("EXPORT ANALYST NOTES",notes.to_csv(index=False) if not notes.empty else "case_id,decision,note\\n",file_name="sentinel_analyst_notes.csv",mime="text/csv",use_container_width=True)
+    st.caption("SQLite persistence is local to this app instance. A cloud deployment needs a persistent disk or managed database to retain records across restarts.")
 
 elif page=="System Architecture":
     header("System Architecture","Explore the screening pipeline from transaction input to analyst decision.","10")
