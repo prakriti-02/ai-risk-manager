@@ -1,16 +1,18 @@
 <div align="center">
 
-# ◈ SENTINEL AI
+<img src="assets/sentinel-hero.svg" alt="SENTINEL AI — AI-powered fraud and payment risk intelligence" width="100%" />
+
+# SENTINEL AI
 ### AI-Powered Fraud & Payment Risk Intelligence
 
 **Detect suspicious patterns. Retrieve trusted guidance. Explain risk. Keep humans in control.**
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-![Scikit-learn](https://img.shields.io/badge/Scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![RAG](https://img.shields.io/badge/RAG-TF--IDF-0F766E?style=for-the-badge)
-![LLM](https://img.shields.io/badge/LLM-Optional%20OpenAI-7C3AED?style=for-the-badge)
-![IoT](https://img.shields.io/badge/IoT-Simulated%20Telemetry-2563EB?style=for-the-badge)
+[![Live Demo](https://img.shields.io/badge/OPEN-LIVE%20DEMO-14b8a6?style=for-the-badge&logo=render&logoColor=white)](https://ai-risk-manager-th7e.onrender.com)
+[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io)
+[![Scikit-learn](https://img.shields.io/badge/Scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)](https://scikit-learn.org)
+[![RAG](https://img.shields.io/badge/RAG-TF--IDF-0F766E?style=for-the-badge)](#rag--optional-llm-investigation-copilot)
+[![LLM](https://img.shields.io/badge/LLM-Optional%20OpenAI-7C3AED?style=for-the-badge)](#rag--optional-llm-investigation-copilot)
 
 [Product Workspace](#-product-workspace) · [Architecture](#-system-architecture) · [Technology](#-technology-stack) · [Setup](#-run-locally) · [Safety](#-prototype-boundaries)
 
@@ -18,32 +20,32 @@
 
 ---
 
-## ✦ What is Sentinel AI?
+## ◈ Project Overview
 
-Sentinel AI is an AI-assisted fraud intelligence prototype for transaction screening and analyst investigation. It combines a Random Forest risk classifier, transparent screening rules, a local retrieval-augmented generation (RAG) knowledge assistant, optional LLM synthesis, simulated IoT telemetry anomaly detection, and a SQLite audit store.
+Sentinel AI is an AI-assisted fraud intelligence prototype for transaction screening and analyst investigation. It brings together a Random Forest risk classifier, transparent screening rules, a local retrieval-augmented generation (RAG) knowledge assistant, optional LLM synthesis, simulated IoT telemetry anomaly detection, and a SQLite audit store.
 
-It is designed to demonstrate how multiple AI and software components can work together in a review workflow—not to autonomously make financial decisions.
+The goal is to demonstrate how multiple AI and software components can support a responsible investigation workflow—not to autonomously make financial decisions.
 
-> **Important:** The current project uses synthetic transaction data and simulated IoT events. It is not connected to Razorpay, a bank, a payment gateway, a production device fleet, or a live fraud database. It cannot authorize, reject, hold, or block payments.
+> **Prototype disclosure:** This project uses synthetic transaction data and simulated IoT events. It is not connected to Razorpay, a bank, a payment gateway, a production device fleet, or a live fraud database. It cannot authorize, reject, hold, or block payments.
 
-## ✦ Product workspace
+## ◈ Product Workspace
 
-The interface uses a responsive dark fintech visual system with a dedicated analyst navigation, risk-focused KPI cards, interactive visualizations and exportable audit views.
+The application includes 10 focused workspaces with a dark fintech interface, analyst navigation, interactive visualizations and exportable review data.
 
-| Workspace | What it does |
+| Workspace | Capability |
 |---|---|
 | **Overview** | Screening KPIs, risk distribution, recent activity and model health. |
-| **Fraud Analysis** | Scores one transaction and displays the risk band, rule signals and suggested review action. |
+| **Fraud Analysis** | Scores one transaction and explains its risk band, rule signals and suggested review action. |
 | **Transaction Explorer** | Searches, filters and inspects screened transaction records. |
-| **Case Review** | Human review queue for medium/high-risk candidates with analyst decisions and notes. |
+| **Case Review** | Human review workflow for medium/high-risk candidates with analyst decisions and notes. |
 | **Batch Screening** | Scores CSV batches (up to 10,000 rows) and exports enriched results. |
 | **Model Lab** | Precision, recall, F1, confusion matrix and feature importance. |
 | **AI Investigation Assistant** | Retrieves relevant fraud knowledge locally, then optionally uses an LLM to draft a grounded analyst response. |
 | **IoT Signal Lab** | Generates synthetic device telemetry and applies Isolation Forest anomaly detection. |
 | **Audit & History** | Displays persisted assessment records and analyst notes stored in local SQLite. |
-| **System Architecture** | Interactive 3D view of the transaction screening pipeline. |
+| **System Architecture** | Visualizes the transaction screening pipeline and connected intelligence modules. |
 
-## ✦ System architecture
+## ◈ System Architecture
 
 ```mermaid
 flowchart TD
@@ -71,37 +73,37 @@ flowchart TD
     T --> H
 ```
 
-### 1. Machine-learning risk scoring
+### 01 — Machine-learning risk scoring
 
 - Random Forest classifier trained on 5,000 generated synthetic records.
 - Seven transaction/account features: amount, velocity, failed attempts, account age, device changes, international flag and new-device flag.
 - Held-out evaluation with precision, recall, F1 and confusion matrix.
 - Configured rules produce readable screening signals alongside the model score.
 
-### 2. RAG + optional LLM investigation copilot
+### 02 — RAG + optional LLM investigation copilot
 
-- The editable `knowledge_base/fraud_playbook.md` is loaded at runtime and contains guidance on velocity, device changes, payment failures, human review, model drift and telemetry.
+- The editable `knowledge_base/fraud_playbook.md` contains guidance on velocity, device changes, payment failures, human review, model drift and telemetry.
 - TF-IDF retrieval ranks relevant snippets before response generation.
-- If the analyst supplies an OpenAI API key, the app can pass retrieved context to an optional LLM (default model: `gpt-4o-mini`; configurable with `SENTINEL_LLM_MODEL`).
+- If an analyst supplies an OpenAI API key, retrieved context can be passed to an optional LLM (default model: `gpt-4o-mini`; configurable with `SENTINEL_LLM_MODEL`).
 - Without a key, local retrieval still works.
 - The API key is entered at runtime and is not stored by this application.
 
 **RAG note:** The current retriever is a lightweight local TF-IDF implementation, not a hosted vector database or embedding-based semantic search system.
 
-### 3. IoT telemetry anomaly lab
+### 03 — IoT telemetry anomaly lab
 
 - Generates clearly labelled synthetic device events: request rate, authentication failures, temperature, battery and signal strength.
-- Injects a small number of simulated abnormal patterns for demonstration.
+- Injects simulated abnormal patterns for demonstration.
 - Uses Scikit-learn Isolation Forest to flag unusual observations.
 - No physical devices, sensor feeds or device identities are connected.
 
-### 4. Persistent case and audit records
+### 04 — Persistent case and audit records
 
 - SQLite stores individual assessments, explicitly saved batch screenings and analyst notes across Streamlit reruns and local app restarts.
 - The database path can be changed with `SENTINEL_DB_PATH`.
 - Cloud hosting requires a persistent disk or managed database; ephemeral container filesystems may lose SQLite data after restarts or redeploys.
 
-## ✦ Risk bands
+## ◈ Risk Bands
 
 | Score | Band | Illustrative response |
 |---:|---|---|
@@ -111,7 +113,7 @@ flowchart TD
 
 The displayed score is the classifier's predicted probability expressed as a percentage. These bands are prototype thresholds and must be calibrated and independently validated before any real-world use.
 
-## ✦ Run locally
+## ◈ Run Locally
 
 ### 1. Clone the repository
 
@@ -125,7 +127,7 @@ cd ai-risk-manager
 **Windows PowerShell**
 ```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 ```
 
 **macOS / Linux**
@@ -140,7 +142,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Start Sentinel AI
+### 4. Launch Sentinel AI
 
 ```bash
 streamlit run app.py
@@ -148,7 +150,7 @@ streamlit run app.py
 
 Open the local URL printed by Streamlit (usually http://localhost:8501).
 
-### Optional: Enable LLM synthesis
+### Optional — Enable LLM synthesis
 
 The AI Investigation Assistant works in local retrieval mode without an API key. To enable LLM synthesis, enter an OpenAI API key in the assistant page. Alternatively, set an environment variable before starting the app.
 
@@ -166,7 +168,7 @@ streamlit run app.py
 
 Never commit a real API key to GitHub or place it in source code.
 
-## ✦ Technology stack
+## ◈ Technology Stack
 
 | Layer | Technology | Role |
 |---|---|---|
@@ -178,9 +180,9 @@ Never commit a real API key to GitHub or place it in source code.
 | LLM | OpenAI Python SDK (optional) | Context-grounded response synthesis |
 | Visualization | Plotly | Interactive charts and 3D architecture |
 | Persistence | SQLite | Local assessment and analyst-note audit trail |
-| Testing | Pytest | Core service tests |
+| Testing | Pytest | Core service and app smoke tests |
 
-## ✦ Repository structure
+## ◈ Repository Structure
 
 ```text
 ai-risk-manager/
@@ -190,13 +192,16 @@ ai-risk-manager/
 ├── knowledge_base/
 │   └── fraud_playbook.md
 ├── tests/
-│   └── test_sentinel_intelligence.py
+│   ├── test_sentinel_intelligence.py
+│   └── test_app_smoke.py
+├── assets/
+│   └── sentinel-hero.svg
 ├── architecture.md
 ├── sample_demo.txt
 └── README.md
 ```
 
-## ✦ Prototype boundaries & responsible use
+## ◈ Prototype Boundaries & Responsible Use
 
 - **Synthetic transaction data:** no real customer or cardholder records are used.
 - **Simulated IoT:** telemetry is generated locally; no real hardware is connected.
@@ -209,33 +214,35 @@ ai-risk-manager/
 
 A production-grade system would need representative and lawfully sourced data, secure authentication and authorization, encryption and secrets management, a managed database, queue-based event ingestion, authenticated device telemetry, model calibration, drift monitoring, explainability validation, audit controls, privacy review, incident response and independent security testing.
 
-## ✦ Roadmap
+## ◈ Roadmap
 
 - [x] Multi-page transaction screening workspace.
 - [x] Local TF-IDF RAG knowledge retrieval.
 - [x] Optional LLM-assisted investigation response.
 - [x] Synthetic IoT telemetry and Isolation Forest anomaly lab.
 - [x] SQLite persistence for assessments and analyst notes.
-- [x] Automated tests for RAG retrieval, input validation, IoT simulation, assessment persistence and analyst-note persistence.
-- [x] Run automated syntax and intelligence-service tests in GitHub Actions.
-- [ ] Add secure analyst authentication and role-based access (not included in this single-user prototype).
+- [x] Automated tests for retrieval, validation, IoT simulation and persistence.
+- [x] GitHub Actions workflow for automated checks.
+- [ ] Add secure analyst authentication and role-based access.
 - [ ] Add managed database and authenticated event ingestion.
 - [ ] Add embedding-based retrieval and source versioning.
 - [ ] Add validated SHAP explanations and model monitoring.
 - [ ] Integrate a real payment sandbox and device simulator only with authorized credentials.
 - [ ] Perform security, privacy and performance reviews before production use.
 
-## ✦ Author
+## ◈ Author
 
 **Prakriti Jain** · [GitHub @prakriti-02](https://github.com/prakriti-02)
 
-[Project repository](https://github.com/prakriti-02/ai-risk-manager)
+[Project Repository](https://github.com/prakriti-02/ai-risk-manager) · [Live Demo](https://ai-risk-manager-th7e.onrender.com)
 
 ---
 
 <div align="center">
 
-**Detect the signal. Retrieve the knowledge. Explain the risk. Keep the decision accountable.**
+### Detect the signal. Retrieve the knowledge. Explain the risk.
+
+**Keep the decision accountable.**
 
 <sub>Built as a defensive AI/ML fraud-intelligence prototype.</sub>
 
