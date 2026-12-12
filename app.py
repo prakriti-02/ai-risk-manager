@@ -88,7 +88,7 @@ def theme(fig,h=330):
 with st.sidebar:
     st.markdown('<div class="brand">◈ SENTINEL SYSTEMS</div><div class="brandname">SENTINEL <span style="color:#55ead7">AI</span></div><div class="small-muted">Fraud intelligence platform</div>',unsafe_allow_html=True)
     st.markdown("---")
-    page=st.radio("WORKSPACE",["Command Center","Fraud Analysis","Transaction Explorer","Case Review","Batch Screening","Model Lab","System Architecture"])
+    page=st.radio("WORKSPACE",["Overview","Fraud Analysis","Transaction Explorer","Case Review","Batch Screening","Model Lab","System Architecture"])\n    st.caption("Start with Overview. Use Fraud Analysis to score one transaction, or Batch Screening for a CSV.")
     st.markdown("---")
     st.markdown('<span class="status">● MODEL ONLINE</span>',unsafe_allow_html=True)
     st.caption("Random Forest · Synthetic training data")
@@ -109,8 +109,8 @@ hist=pd.DataFrame(st.session_state.history)
 if not hist.empty: hist["case_id"]=[f"TXN-{10001+i}" for i in range(len(hist))]
 st.markdown('<div class="hero"><div class="kicker">◈ PAYMENT INTELLIGENCE / SECURITY OPERATIONS</div><h1>Fraud signals. Clear decisions.</h1><p>AI-assisted transaction screening · Explainable risk signals · Human-led case review</p></div>',unsafe_allow_html=True)
 
-if page=="Command Center":
-    header("Command Center","Your operational snapshot across the current screening session.","01")
+if page=="Overview":
+    header("Overview","Start here: see what the system does, then screen a transaction or upload a CSV.","01")
     total=len(hist); high=int((hist.risk_level=="HIGH").sum()) if total else 0; med=int((hist.risk_level=="MEDIUM").sum()) if total else 0
     cs=st.columns(4); tile(cs[0],"SCREENED",f"{total:,}","This session"); tile(cs[1],"HIGH-RISK FLAGS",high,"Manual review"); tile(cs[2],"MEDIUM-RISK FLAGS",med,"Step-up verification"); tile(cs[3],"AVG RISK SCORE",f"{hist.risk_score.mean():.1f}" if total else "—","Current session")
     l,r=st.columns([1.3,1])
@@ -121,7 +121,7 @@ if page=="Command Center":
             fig=px.pie(names=counts.index,values=counts.values,hole=.72,color=counts.index,color_discrete_map={"LOW":"#35c99b","MEDIUM":"#f3bd55","HIGH":"#ff647c"})
             fig.update_layout(annotations=[dict(text=f"{total}<br>SCREENED",x=.5,y=.5,showarrow=False,font=dict(size=22,color="white"))],legend=dict(orientation="h",y=-.1))
             st.plotly_chart(theme(fig),use_container_width=True)
-        else: st.info("No activity yet. Open Fraud Analysis to screen your first transaction.")
+        else: st.info("👋 Welcome! Start with **Fraud Analysis** in the left menu. Enter a transaction and press **Run Fraud Analysis** to see its score, risk category and triggered signals. Have multiple transactions? Open **Batch Screening** and upload a CSV.")
     with r:
         st.markdown('<div class="panel-label">MODEL HEALTH</div><div class="panel"><span class="status">● READY</span><div class="big-number">Random Forest</div><div class="small-muted">180 estimators · 7 input signals</div></div>',unsafe_allow_html=True)
         st.metric("Held-out precision",f"{metrics['precision']:.1%}"); st.metric("Held-out recall",f"{metrics['recall']:.1%}")
