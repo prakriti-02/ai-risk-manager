@@ -88,7 +88,8 @@ def theme(fig,h=330):
 with st.sidebar:
     st.markdown('<div class="brand">◈ SENTINEL SYSTEMS</div><div class="brandname">SENTINEL <span style="color:#55ead7">AI</span></div><div class="small-muted">Fraud intelligence platform</div>',unsafe_allow_html=True)
     st.markdown("---")
-    page=st.radio("WORKSPACE",["Overview","Fraud Analysis","Transaction Explorer","Case Review","Batch Screening","Model Lab","System Architecture"])\n    st.caption("Start with Overview. Use Fraud Analysis to score one transaction, or Batch Screening for a CSV.")
+    page=st.radio("WORKSPACE",["Overview","Fraud Analysis","Transaction Explorer","Case Review","Batch Screening","Model Lab","System Architecture"])
+    st.caption("Start with Overview. Use Fraud Analysis to score one transaction, or Batch Screening for a CSV.")
     st.markdown("---")
     st.markdown('<span class="status">● MODEL ONLINE</span>',unsafe_allow_html=True)
     st.caption("Random Forest · Synthetic training data")
