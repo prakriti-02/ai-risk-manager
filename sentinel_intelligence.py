@@ -30,6 +30,7 @@ KNOWLEDGE = [
 ]
 
 def init_db():
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute("""CREATE TABLE IF NOT EXISTS assessments (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -97,14 +98,40 @@ def recent_notes(limit: int = 200) -> pd.DataFrame:
                             (int(limit),)).fetchall()
     return pd.DataFrame(rows, columns=["created_at", "case_id", "decision", "note"])
 
+def load_knowledge() -> list[dict]:
+    """Load the editable Markdown fraud playbook, falling back to built-in snippets."""
+    playbook = Path(__file__).parent / "knowledge_base" / "fraud_playbook.md"
+    if not playbook.exists():
+        return KNOWLEDGE
+    raw = playbook.read_text(encoding="utf-8")
+    sections = []
+    title = "Fraud operations playbook"
+    lines = []
+    for line in raw.splitlines():
+        if line.startswith("#"):
+            if lines:
+                body = " ".join(part.strip("- ").strip() for part in lines if part.strip())
+                if body:
+                    sections.append({"title": title, "text": body})
+            title = line.lstrip("#").strip()
+            lines = []
+        else:
+            lines.append(line)
+    if lines:
+        body = " ".join(part.strip("- ").strip() for part in lines if part.strip())
+        if body:
+            sections.append({"title": title, "text": body})
+    return sections or KNOWLEDGE
+
 def retrieve_context(question: str, top_k: int = 3) -> list[dict]:
-    """Small local TF-IDF retriever; no external vector database or network required."""
-    docs = [d["title"] + ". " + d["text"] for d in KNOWLEDGE]
+    """Small local TF-IDF retriever over the editable Markdown playbook."""
+    knowledge = load_knowledge()
+    docs = [d["title"] + ". " + d["text"] for d in knowledge]
     vectorizer = TfidfVectorizer(stop_words="english", ngram_range=(1, 2))
     matrix = vectorizer.fit_transform(docs + [question or "fraud risk review"])
     scores = cosine_similarity(matrix[-1], matrix[:-1]).ravel()
     order = np.argsort(scores)[::-1][:max(1, min(int(top_k), len(KNOWLEDGE)))]
-    return [{"title": KNOWLEDGE[i]["title"], "text": KNOWLEDGE[i]["text"], "relevance": float(scores[i])}
+    return [{"title": knowledge[i]["title"], "text": knowledge[i]["text"], "relevance": float(scores[i])}
             for i in order if scores[i] > 0]
 
 def generate_assistant_response(question: str, api_key: str = "") -> tuple[str, list[dict], str]:
