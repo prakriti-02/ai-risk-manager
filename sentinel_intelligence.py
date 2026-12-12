@@ -130,12 +130,17 @@ def retrieve_context(question: str, top_k: int = 3) -> list[dict]:
     vectorizer = TfidfVectorizer(stop_words="english", ngram_range=(1, 2))
     matrix = vectorizer.fit_transform(docs + [question or "fraud risk review"])
     scores = cosine_similarity(matrix[-1], matrix[:-1]).ravel()
-    order = np.argsort(scores)[::-1][:max(1, min(int(top_k), len(KNOWLEDGE)))]
+    order = np.argsort(scores)[::-1][:max(1, min(int(top_k), len(knowledge)))]
     return [{"title": knowledge[i]["title"], "text": knowledge[i]["text"], "relevance": float(scores[i])}
             for i in order if scores[i] > 0]
 
 def generate_assistant_response(question: str, api_key: str = "") -> tuple[str, list[dict], str]:
     """RAG-grounded response. Uses OpenAI only when an API key is explicitly provided."""
+    question = (question or "").strip()
+    if not question:
+        return ("Please enter a question so the local knowledge base can retrieve relevant guidance.", [], "local-rag")
+    if len(question) > 1200:
+        return ("Please keep investigation questions under 1,200 characters.", [], "input-validation")
     retrieved = retrieve_context(question, 4)
     if not retrieved:
         return ("I couldn't find a close match in the local fraud knowledge base. Please rephrase or consult an analyst.", [], "local-rag")
@@ -143,7 +148,7 @@ def generate_assistant_response(question: str, api_key: str = "") -> tuple[str, 
     if api_key.strip():
         try:
             from openai import OpenAI
-            client = OpenAI(api_key=api_key.strip())
+            client = OpenAI(api_key=api_key.strip(), timeout=25.0, max_retries=1)
             response = client.chat.completions.create(
                 model=os.getenv("SENTINEL_LLM_MODEL", "gpt-4o-mini"),
                 temperature=0.2,
