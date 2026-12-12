@@ -1,4 +1,5 @@
 import streamlit as st
+import os
 import pandas as pd
 import numpy as np
 import plotly.express as px
@@ -6,6 +7,7 @@ import plotly.graph_objects as go
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import precision_score, recall_score, f1_score, confusion_matrix
+from sentinel_intelligence import (init_db, save_assessment, recent_assessments, save_note, recent_notes, generate_assistant_response, simulate_iot_telemetry)
 
 st.set_page_config(page_title="Sentinel AI | Fraud Intelligence",page_icon="◈",layout="wide",initial_sidebar_state="expanded")
 FEATURES=["amount","velocity","failed_attempts","account_age_days","device_changes","international","new_device"]
@@ -55,6 +57,9 @@ h1,h2,h3{color:#edf4ff;letter-spacing:-.04em}hr{border-color:var(--line)}
 if "history" not in st.session_state: st.session_state.history=[]
 if "latest" not in st.session_state: st.session_state.latest=None
 if "notes" not in st.session_state: st.session_state.notes=[]
+init_db()
+if not st.session_state.history:
+    st.session_state.history = recent_assessments(500)
 
 def assess(df):
     x=df[FEATURES].copy()
@@ -88,7 +93,7 @@ def theme(fig,h=330):
 with st.sidebar:
     st.markdown('<div class="brand">◈ SENTINEL SYSTEMS</div><div class="brandname">SENTINEL <span style="color:#55ead7">AI</span></div><div class="small-muted">Fraud intelligence platform</div>',unsafe_allow_html=True)
     st.markdown("---")
-    page=st.radio("WORKSPACE",["Overview","Fraud Analysis","Transaction Explorer","Case Review","Batch Screening","Model Lab","System Architecture"])
+    page=st.radio("WORKSPACE",["Overview","Fraud Analysis","Transaction Explorer","Case Review","Batch Screening","Model Lab","AI Investigation Assistant","IoT Signal Lab","Audit & History","System Architecture"])
     st.caption("Start with Overview. Use Fraud Analysis to score one transaction, or Batch Screening for a CSV.")
     st.markdown("---")
     st.markdown('<span class="status">● MODEL ONLINE</span>',unsafe_allow_html=True)
@@ -102,7 +107,7 @@ with st.sidebar:
         if quick_submit:
             try:
                 z=assess(pd.DataFrame([dict(amount=a,velocity=v,failed_attempts=f,account_age_days=age,device_changes=d,international=int(intl=="Yes"),new_device=int(nd=="Yes"))])).iloc[0].to_dict()
-                st.session_state.latest=z; st.session_state.history.insert(0,z); st.session_state.history=st.session_state.history[:500]
+                st.session_state.latest=z; st.session_state.history.insert(0,z); st.session_state.history=st.session_state.history[:500]; save_assessment(z)
                 st.success(f"{z['risk_level']} RISK · {z['risk_score']}/100")
             except ValueError as e: st.error(str(e))
 
@@ -194,7 +199,7 @@ elif page=="Case Review":
                 decision=st.selectbox("Analyst outcome",["Needs further verification","Escalate for investigation","False positive / close review","Monitor"])
                 note=st.text_area("Analyst note",placeholder="Document the reason for this review...")
                 save=st.form_submit_button("SAVE REVIEW NOTE")
-            if save: st.session_state.notes.append({"case_id":chosen,"decision":decision,"note":note}); st.success("Review note saved for this session.")
+            if save: st.session_state.notes.append({"case_id":chosen,"decision":decision,"note":note}); save_note(chosen,decision,note); st.success("Review note saved to the local audit database.")
         if st.session_state.notes: st.subheader("Saved session notes"); st.dataframe(pd.DataFrame(st.session_state.notes),use_container_width=True,hide_index=True)
 
 elif page=="Batch Screening":
@@ -230,6 +235,57 @@ elif page=="Model Lab":
         st.plotly_chart(theme(fig),use_container_width=True)
     st.markdown('<div class="panel"><div class="panel-label">MODEL CARD</div><h3>Random Forest Classifier</h3><p class="small-muted">180 estimators · max depth 9 · balanced class weights · 7 features · 5,000 synthetic training records.</p></div>',unsafe_allow_html=True)
     st.warning(f"Metrics use {metrics['test_size']:,} held-out synthetic records and do not establish real-world fraud-detection performance.")
+
+elif page=="AI Investigation Assistant":
+    header("AI Investigation Assistant","Ask questions about fraud patterns. Retrieve approved knowledge first, then optionally synthesize it with an LLM.","07")
+    st.info("RAG retrieves relevant local knowledge snippets. Add your own OpenAI API key to enable LLM synthesis. Your key is used only for this request and is not saved by this app.")
+    question=st.text_area("Ask the investigation copilot",placeholder="Why might repeated failed attempts and a new device deserve review?",height=100)
+    api_key=st.text_input("Optional OpenAI API key",type="password",value=os.getenv("OPENAI_API_KEY",""),help="Optional. Without a key, the local TF-IDF RAG retriever still works.")
+    if st.button("RETRIEVE KNOWLEDGE & ANALYSE",use_container_width=True,disabled=not question.strip()):
+        with st.spinner("Retrieving relevant knowledge and preparing the response..."):
+            answer, sources, mode=generate_assistant_response(question,api_key)
+        st.markdown('<div class="panel-label">ASSISTANT RESPONSE · '+mode.upper()+'</div>',unsafe_allow_html=True)
+        st.markdown(answer)
+        if sources:
+            st.subheader("Retrieved knowledge sources")
+            for i,source in enumerate(sources,1):
+                with st.expander(f"[{i}] {source['title']} · relevance {source['relevance']:.2f}"):
+                    st.write(source["text"])
+    st.caption("The assistant is an analyst aid, not a payment decision engine. LLM output can be wrong; verify source snippets.")
+
+elif page=="IoT Signal Lab":
+    header("IoT Signal Lab","Explore synthetic device telemetry and unsupervised anomaly detection.","08")
+    st.warning("Simulation only: no physical IoT devices, live sensors, customer devices or external telemetry are connected.")
+    n=st.slider("Number of simulated device events",50,1000,240,50)
+    if st.button("GENERATE SIMULATED TELEMETRY",use_container_width=True):
+        st.session_state.iot_data=simulate_iot_telemetry(n)
+    if "iot_data" in st.session_state:
+        iot=st.session_state.iot_data
+        a,b,c=st.columns(3)
+        tile(a,"EVENTS ANALYSED",f"{len(iot):,}","Synthetic telemetry")
+        tile(b,"ANOMALIES",f"{int(iot.anomaly.sum()):,}","Isolation Forest flags")
+        tile(c,"NORMAL EVENTS",f"{int((~iot.anomaly).sum()):,}","No anomaly flag")
+        fig=px.scatter(iot,x="request_rate_per_min",y="auth_failures",color="status",hover_data=["device_id","temperature_c","battery_pct","signal_dbm"],color_discrete_map={"NORMAL":"#35c99b","ANOMALY":"#ff647c"},title="Device behaviour anomaly map")
+        st.plotly_chart(theme(fig,390),use_container_width=True)
+        st.dataframe(iot.sort_values("anomaly",ascending=False),use_container_width=True,hide_index=True)
+        st.download_button("EXPORT TELEMETRY CSV",iot.to_csv(index=False),file_name="sentinel_simulated_iot.csv",mime="text/csv")
+    else:
+        st.info("Generate a synthetic telemetry batch to see Isolation Forest identify unusual request rates, authentication failures, temperature, battery and signal patterns.")
+
+elif page=="Audit & History":
+    header("Audit & History","Review persisted screening records and analyst notes from the local SQLite database.","09")
+    audit=pd.DataFrame(recent_assessments(1000))
+    notes=recent_notes(500)
+    a,b=st.columns(2)
+    tile(a,"PERSISTED ASSESSMENTS",f"{len(audit):,}","Local SQLite database")
+    tile(b,"ANALYST NOTES",f"{len(notes):,}","Local audit trail")
+    st.subheader("Assessment history")
+    if audit.empty: st.info("No saved assessments yet. Run Fraud Analysis or Quick Transaction Screen.")
+    else: st.dataframe(audit,use_container_width=True,hide_index=True)
+    st.subheader("Analyst review notes")
+    if notes.empty: st.caption("No analyst notes saved yet.")
+    else: st.dataframe(notes,use_container_width=True,hide_index=True)
+    st.caption("SQLite persistence is local to this app instance. A cloud deployment needs a persistent disk or managed database to retain records across restarts.")
 
 elif page=="System Architecture":
     header("System Architecture","Explore the screening pipeline from transaction input to analyst decision.","07")
