@@ -91,8 +91,14 @@ def assess(df):
     x=df[FEATURES].copy()
     for c in FEATURES: x[c]=pd.to_numeric(x[c],errors="coerce")
     x=x.replace([np.inf,-np.inf],np.nan)
+    if x.empty: raise ValueError("The uploaded dataset contains no transaction rows.")
     if x.isna().any().any(): raise ValueError("Missing or non-numeric transaction values.")
     if (x[["amount","account_age_days"]]<=0).any().any() or (x[["velocity","failed_attempts","device_changes"]]<0).any().any(): raise ValueError("Amount and account age must be positive; counts cannot be negative.")
+    bounds = {"amount": 10_000_000, "velocity": 500, "failed_attempts": 100,
+              "account_age_days": 20_000, "device_changes": 100}
+    for feature, upper in bounds.items():
+        if (x[feature] > upper).any():
+            raise ValueError(f"{feature} exceeds the supported demo limit of {upper:,}.")
     for flag in ["international", "new_device"]:
         if not x[flag].isin([0, 1]).all():
             raise ValueError(f"{flag} must contain only 0 or 1.")
@@ -226,7 +232,7 @@ elif page=="Case Review":
             st.markdown(f'<div class="panel"><div class="kicker">{chosen}</div><div class="big-number">{row.risk_score}/100</div><b>{row.risk_level} RISK</b><p class="small-muted">{row.risk_signals}</p></div>',unsafe_allow_html=True)
             with st.form("review_note"):
                 decision=st.selectbox("Analyst outcome",["Needs further verification","Escalate for investigation","False positive / close review","Monitor"])
-                note=st.text_area("Analyst note",placeholder="Document the reason for this review...")
+                note=st.text_area("Analyst note",placeholder="Document the reason for this review...",max_chars=4000)
                 save=st.form_submit_button("SAVE REVIEW NOTE")
             if save: st.session_state.notes.append({"case_id":chosen,"decision":decision,"note":note}); save_note(chosen,decision,note); st.success("Review note saved to the local audit database.")
         persisted_notes=recent_notes(500)
@@ -277,7 +283,7 @@ elif page=="Model Lab":
 elif page=="AI Investigation Assistant":
     header("AI Investigation Assistant","Ask questions about fraud patterns. Retrieve approved knowledge first, then optionally synthesize it with an LLM.","07")
     st.info("RAG retrieves relevant local knowledge snippets. Add your own OpenAI API key to enable LLM synthesis. Your key is used only for this request and is not saved by this app.")
-    question=st.text_area("Ask the investigation copilot",placeholder="Why might repeated failed attempts and a new device deserve review?",height=100)
+    question=st.text_area("Ask the investigation copilot",placeholder="Why might repeated failed attempts and a new device deserve review?",height=100,max_chars=1200)
     api_key=st.text_input("Optional OpenAI API key",type="password",value=os.getenv("OPENAI_API_KEY",""),help="Optional. Without a key, the local TF-IDF RAG retriever still works.")
     if st.button("RETRIEVE KNOWLEDGE & ANALYSE",use_container_width=True,disabled=not question.strip()):
         with st.spinner("Retrieving relevant knowledge and preparing the response..."):
