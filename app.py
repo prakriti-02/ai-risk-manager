@@ -30,27 +30,53 @@ model,metrics,LIMIT=train()
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800;900&display=swap');
-:root{--line:rgba(145,170,205,.15);--muted:#8294ad;--cyan:#55ead7}
-.stApp{background:radial-gradient(ellipse at 85% 0%,rgba(51,93,190,.2),transparent 34%),radial-gradient(ellipse at 0% 30%,rgba(18,160,145,.1),transparent 28%),#080d17;color:#edf4ff;font-family:'Manrope',sans-serif}
-[data-testid="stSidebar"]{background:linear-gradient(180deg,#101b2c,#090f1b);border-right:1px solid var(--line)}
-.block-container{max-width:1580px;padding:1.8rem 2.4rem 3rem} header[data-testid="stHeader"]{background:transparent}
-.brand{font:500 .68rem 'DM Mono';letter-spacing:.22em;color:#58e8d6}.brandname{font-size:1.4rem;font-weight:900;letter-spacing:-.06em}
-.hero{padding:30px 34px;border:1px solid rgba(111,145,255,.23);border-radius:23px;background:linear-gradient(112deg,#152743,#0c192a 60%,#0a3132);margin-bottom:24px;position:relative;overflow:hidden;box-shadow:0 24px 70px #0004}
-.hero:after{content:"";position:absolute;width:300px;height:300px;right:-90px;top:-170px;border:1px solid #55ead744;border-radius:50%;box-shadow:0 0 0 38px #55ead708,0 0 0 78px #55ead706}
-.hero h1{font-size:2.3rem;font-weight:900;letter-spacing:-.075em;margin:.35rem 0;color:#f7f9ff}.hero p{color:#a9bad1;margin:0}
-.kicker{font:500 .68rem 'DM Mono';letter-spacing:.19em;color:var(--cyan);text-transform:uppercase}
-.page-title{font-size:1.85rem;font-weight:900;letter-spacing:-.065em;margin:.1rem 0;color:#f5f8ff}.page-sub{color:#91a4be;font-size:.88rem;margin-bottom:1.3rem}
-.kpi{background:linear-gradient(145deg,#18273ef7,#0d1726);border:1px solid var(--line);padding:18px 19px;border-radius:17px;min-height:105px;transition:.2s}.kpi:hover{transform:translateY(-3px);border-color:#55ead766}
-.kpi-label,.panel-label{color:#8da2bf;font:500 .66rem 'DM Mono';text-transform:uppercase;letter-spacing:.13em}.kpi-value{font-size:1.55rem;font-weight:900;letter-spacing:-.05em;color:#f4f8ff;margin-top:12px}
-.panel{background:linear-gradient(145deg,#132033f5,#0c1523);border:1px solid var(--line);border-radius:18px;padding:19px 21px;margin:9px 0;box-shadow:0 12px 35px #0002}
-.big-number{font-size:2rem;font-weight:900;letter-spacing:-.06em;color:#f4f8ff}.small-muted{color:var(--muted);font-size:.84rem}
-.status{display:inline-block;border:1px solid #55ead744;border-radius:30px;padding:5px 10px;color:#65ead9;font:500 .65rem 'DM Mono'}
-div.stButton>button,div.stDownloadButton>button{border-radius:11px;border:1px solid #55ead766;background:linear-gradient(110deg,#126e70,#285b98);color:white;font-weight:800;min-height:2.65rem}
-div.stButton>button:hover,div.stDownloadButton>button:hover{background:linear-gradient(110deg,#168d89,#3b70bd);color:white}
-[data-testid="stMetric"]{background:#131f31e6;border:1px solid var(--line);padding:14px;border-radius:14px}
+:root{--bg:#080d18;--panel:#101a2b;--panel2:#142238;--line:rgba(150,180,220,.15);--muted:#91a2ba;--text:#edf4ff;--cyan:#56ead8;--blue:#7195ff}
+.stApp{background:radial-gradient(ellipse at 78% -8%,rgba(72,105,220,.22),transparent 32%),radial-gradient(ellipse at 0% 32%,rgba(20,174,157,.11),transparent 26%),linear-gradient(145deg,#080d18,#0a1220 55%,#080e18);color:var(--text);font-family:'Manrope',sans-serif}
+.block-container{max-width:1480px;padding:1.4rem 2.1rem 3.2rem}
+header[data-testid="stHeader"]{background:rgba(8,13,24,.72);backdrop-filter:blur(16px)}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#101c30 0%,#0a1220 100%);border-right:1px solid var(--line)}
+[data-testid="stSidebar"]>div{padding-top:1.4rem}
+[data-testid="stSidebar"] [data-testid="stRadio"]>label{font:500 .62rem 'DM Mono';letter-spacing:.16em;color:#8ea2be}
+[data-testid="stSidebar"] [role="radiogroup"]{gap:5px}
+[data-testid="stSidebar"] [role="radiogroup"] label{padding:9px 12px;border:1px solid transparent;border-radius:11px;transition:.18s}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover{background:#182a42;border-color:#56ead833}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:linear-gradient(100deg,#153c49,#192d4b);border-color:#56ead855;color:#fff}
+.brand{font:500 .64rem 'DM Mono';letter-spacing:.24em;color:var(--cyan);text-transform:uppercase}
+.brandname{font-size:1.55rem;font-weight:900;letter-spacing:-.07em;color:#f6f9ff}
+.hero{padding:29px 34px;border:1px solid rgba(111,145,255,.24);border-radius:23px;background:radial-gradient(circle at 88% 12%,rgba(86,234,216,.16),transparent 25%),linear-gradient(112deg,#172b49 0%,#102039 54%,#0c2b32 100%);margin:0 0 26px;position:relative;overflow:hidden;box-shadow:0 24px 65px #0005}
+.hero:after{content:"";position:absolute;width:290px;height:290px;right:-100px;top:-180px;border:1px solid #56ead855;border-radius:50%;box-shadow:0 0 0 38px #56ead70b,0 0 0 78px #56ead708,0 0 0 118px #56ead705;pointer-events:none}
+.hero-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hero-tag{font:500 .64rem 'DM Mono';letter-spacing:.18em;color:#70f1e0;text-transform:uppercase}
+.hero h1{font-size:clamp(1.8rem,3vw,2.55rem);font-weight:900;letter-spacing:-.075em;margin:.65rem 0 .4rem;color:#f7faff;line-height:1.08}
+.hero p{color:#afc0d6;margin:0;max-width:760px;font-size:.94rem;line-height:1.65}
+.hero-pill{display:inline-flex;border:1px solid #70e7d64a;border-radius:30px;padding:6px 10px;color:#a5f3e8;background:#56ead810;font:500 .62rem 'DM Mono';letter-spacing:.08em}
+.kicker,.panel-label{font:500 .65rem 'DM Mono';letter-spacing:.16em;color:var(--cyan);text-transform:uppercase}
+.page-title{font-size:1.9rem;font-weight:900;letter-spacing:-.065em;margin:.15rem 0;color:#f5f8ff}
+.page-sub{color:#98abc4;font-size:.9rem;margin-bottom:1.4rem;line-height:1.6}
+.kpi{background:linear-gradient(145deg,rgba(25,42,66,.96),rgba(12,22,37,.98));border:1px solid var(--line);padding:19px 20px;border-radius:17px;min-height:116px;transition:transform .2s,border-color .2s,box-shadow .2s;box-shadow:0 12px 28px #0002}
+.kpi:hover{transform:translateY(-3px);border-color:#56ead866;box-shadow:0 18px 34px #0004}
+.kpi-label{color:#94a8c2;font:500 .63rem 'DM Mono';text-transform:uppercase;letter-spacing:.14em}
+.kpi-value{font-size:1.7rem;font-weight:900;letter-spacing:-.06em;color:#f4f8ff;margin-top:13px}
+.small-muted{color:var(--muted);font-size:.82rem;line-height:1.55}
+.panel{background:linear-gradient(145deg,rgba(20,34,54,.96),rgba(11,20,34,.98));border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin:10px 0;box-shadow:0 12px 35px #0002}
+.big-number{font-size:2.05rem;font-weight:900;letter-spacing:-.065em;color:#f4f8ff}
+.status{display:inline-block;border:1px solid #56ead755;border-radius:30px;padding:5px 10px;color:#75efdf;background:#56ead80d;font:500 .63rem 'DM Mono';letter-spacing:.08em}
+div.stButton>button,div.stDownloadButton>button{border-radius:11px;border:1px solid #56ead777;background:linear-gradient(110deg,#116d70,#285a98);color:white;font-weight:800;min-height:2.75rem;letter-spacing:.015em;transition:.18s}
+div.stButton>button:hover,div.stDownloadButton>button:hover{background:linear-gradient(110deg,#168d89,#3c70bd);border-color:#8df7e8;color:white;transform:translateY(-1px)}
+div[data-testid="stForm"]{background:linear-gradient(145deg,#111f33,#0c1727);border:1px solid var(--line);padding:20px;border-radius:18px}
+[data-testid="stMetric"]{background:linear-gradient(145deg,#172740,#101b2d);border:1px solid var(--line);padding:14px 16px;border-radius:14px}
+[data-testid="stMetricLabel"]{color:#9cb0c9}
 [data-testid="stDataFrame"],[data-testid="stFileUploader"]{border:1px solid var(--line);border-radius:14px;overflow:hidden}
-h1,h2,h3{color:#edf4ff;letter-spacing:-.04em}hr{border-color:var(--line)}
-@media(max-width:800px){.block-container{padding:1rem}.hero{padding:23px}.hero h1{font-size:1.7rem}}
+[data-testid="stTextInput"] input,[data-testid="stNumberInput"] input,[data-testid="stTextArea"] textarea{background:#0b1727;color:#f1f6ff;border:1px solid #344963;border-radius:10px}
+[data-testid="stSelectbox"] [data-baseweb="select"]>div,[data-testid="stMultiSelect"] [data-baseweb="select"]>div{background:#0b1727;border-color:#344963;border-radius:10px}
+[data-testid="stFileUploader"] section{background:#0d1a2b;border-radius:12px}
+[data-testid="stExpander"]{background:#101d30;border:1px solid var(--line);border-radius:12px}
+.stAlert{border-radius:13px}
+h1,h2,h3{color:#edf4ff;letter-spacing:-.045em}
+hr{border-color:var(--line)}
+footer{visibility:hidden}
+@media(max-width:900px){.block-container{padding:1rem 1rem 2.5rem}.hero{padding:23px 22px}.hero h1{font-size:1.8rem}.kpi{min-height:100px;padding:15px}}
+@media(max-width:560px){.block-container{padding:.8rem .7rem 2rem}.hero{border-radius:17px;padding:19px}.page-title{font-size:1.55rem}.panel{padding:15px}.kpi-value{font-size:1.4rem}}
 </style>
 """,unsafe_allow_html=True)
 
@@ -116,12 +142,12 @@ with st.sidebar:
 
 hist=pd.DataFrame(st.session_state.history)
 if not hist.empty and "case_id" not in hist.columns: hist["case_id"]=[f"TXN-{10001+i}" for i in range(len(hist))]
-st.markdown('<div class="hero"><div class="kicker">◈ PAYMENT INTELLIGENCE / SECURITY OPERATIONS</div><h1>Fraud signals. Clear decisions.</h1><p>AI-assisted transaction screening · Explainable risk signals · Human-led case review</p></div>',unsafe_allow_html=True)
+st.markdown('<div class="hero"><div class="hero-top"><span class="hero-tag">◈ SENTINEL INTELLIGENCE / SECURITY OPERATIONS</span><span class="hero-pill">SYNTHETIC DEMO ENVIRONMENT</span><span class="hero-pill">HUMAN-LED REVIEW</span></div><h1>See the signal. Understand the risk.</h1><p>One workspace for transaction intelligence, retrieval-grounded investigation, device anomaly research and accountable case review.</p></div>',unsafe_allow_html=True)
 
 if page=="Overview":
-    header("Overview","Start here: see what the system does, then screen a transaction or upload a CSV.","01")
+    header("Overview","Your fraud operations command view: monitor saved assessments, inspect model signals and launch an investigation.","01")
     total=len(hist); high=int((hist.risk_level=="HIGH").sum()) if total else 0; med=int((hist.risk_level=="MEDIUM").sum()) if total else 0
-    cs=st.columns(4); tile(cs[0],"SCREENED",f"{total:,}","Saved assessments"); tile(cs[1],"HIGH-RISK FLAGS",high,"Manual review"); tile(cs[2],"MEDIUM-RISK FLAGS",med,"Step-up verification"); tile(cs[3],"AVG RISK SCORE",f"{hist.risk_score.mean():.1f}" if total else "—","Current session")
+    cs=st.columns(4); tile(cs[0],"SCREENED",f"{total:,}","Saved assessments"); tile(cs[1],"HIGH-RISK FLAGS",high,"Manual review"); tile(cs[2],"MEDIUM-RISK FLAGS",med,"Step-up verification"); tile(cs[3],"AVG RISK SCORE",f"{hist.risk_score.mean():.1f}" if total else "—","Saved assessment history")
     l,r=st.columns([1.3,1])
     with l:
         st.markdown('<div class="panel-label">RISK DISTRIBUTION</div>',unsafe_allow_html=True)
@@ -134,9 +160,9 @@ if page=="Overview":
     with r:
         st.markdown('<div class="panel-label">MODEL HEALTH</div><div class="panel"><span class="status">● READY</span><div class="big-number">Random Forest</div><div class="small-muted">180 estimators · 7 input signals</div></div>',unsafe_allow_html=True)
         st.metric("Held-out precision",f"{metrics['precision']:.1%}"); st.metric("Held-out recall",f"{metrics['recall']:.1%}")
-    st.subheader("Recent screening activity")
+    st.subheader("Recent saved screening activity")
     if total: st.dataframe(hist[["case_id","risk_score","risk_level","recommended_action","amount","velocity"]].head(10),use_container_width=True,hide_index=True)
-    else: st.caption("Newly screened transactions will appear here.")
+    else: st.caption("New assessments appear here after you screen and save a transaction.")
 
 elif page=="Fraud Analysis":
     header("Fraud Analysis","Investigate a transaction and understand why the model considers it risky.","02")
@@ -172,7 +198,7 @@ elif page=="Fraud Analysis":
     else: st.info("Fill the assessment form and run the analysis to see risk probability, classification, triggered signals and recommended action.")
 
 elif page=="Transaction Explorer":
-    header("Transaction Explorer","Search, filter and inspect all transactions screened in this session.","03")
+    header("Transaction Explorer","Search, filter and inspect saved transaction assessments across app sessions.","03")
     if hist.empty: st.info("No records yet. Run an assessment first.")
     else:
         q=st.text_input("Search transaction details",placeholder="Search HIGH, manual review, etc.")
@@ -188,7 +214,7 @@ elif page=="Transaction Explorer":
             st.write("**Recommended action:**",row.recommended_action); st.write("**Signals:**",row.risk_signals)
 
 elif page=="Case Review":
-    header("Case Review","A human-in-the-loop queue for medium- and high-risk candidates.","04")
+    header("Case Review","A human-in-the-loop queue for saved medium- and high-risk candidates.","04")
     if hist.empty: st.info("Screen transactions to populate the review queue.")
     else:
         queue=hist[hist.risk_level.isin(["HIGH","MEDIUM"])]
@@ -203,7 +229,7 @@ elif page=="Case Review":
                 note=st.text_area("Analyst note",placeholder="Document the reason for this review...")
                 save=st.form_submit_button("SAVE REVIEW NOTE")
             if save: st.session_state.notes.append({"case_id":chosen,"decision":decision,"note":note}); save_note(chosen,decision,note); st.success("Review note saved to the local audit database.")
-        if st.session_state.notes: st.subheader("Saved session notes"); st.dataframe(pd.DataFrame(st.session_state.notes),use_container_width=True,hide_index=True)
+        persisted_notes=recent_notes(500)\n        if not persisted_notes.empty: st.subheader("Saved analyst notes"); st.dataframe(persisted_notes,use_container_width=True,hide_index=True)
 
 elif page=="Batch Screening":
     header("Batch Screening","Upload a CSV, score transactions in bulk and export enriched results.","05")
@@ -296,7 +322,7 @@ elif page=="Audit & History":
     st.subheader("Analyst review notes")
     if notes.empty: st.caption("No analyst notes saved yet.")
     else: st.dataframe(notes,use_container_width=True,hide_index=True)
-    st.caption("SQLite persistence is local to this app instance. A cloud deployment needs a persistent disk or managed database to retain records across restarts.")
+    st.download_button("EXPORT AUDIT ASSESSMENTS",audit.to_csv(index=False) if not audit.empty else "case_id,risk_score,risk_level\\n",file_name="sentinel_audit_history.csv",mime="text/csv",use_container_width=True)\n    st.download_button("EXPORT ANALYST NOTES",notes.to_csv(index=False) if not notes.empty else "case_id,decision,note\\n",file_name="sentinel_analyst_notes.csv",mime="text/csv",use_container_width=True)\n    st.caption("SQLite persistence is local to this app instance. A cloud deployment needs a persistent disk or managed database to retain records across restarts.")
 
 elif page=="System Architecture":
     header("System Architecture","Explore the screening pipeline from transaction input to analyst decision.","10")
