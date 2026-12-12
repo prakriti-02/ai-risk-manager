@@ -288,7 +288,7 @@ elif page=="Audit & History":
     st.caption("SQLite persistence is local to this app instance. A cloud deployment needs a persistent disk or managed database to retain records across restarts.")
 
 elif page=="System Architecture":
-    header("System Architecture","Explore the screening pipeline from transaction input to analyst decision.","07")
+    header("System Architecture","Explore the screening pipeline from transaction input to analyst decision.","10")
     nodes=[("Input",0,0,0),("Features",1,0,0),("Random Forest",2,1,0),("Rule engine",2,-1,0),("Probability",3,1,0),("Risk signals",3,-1,0),("Risk score",4,1,0),("Explanation",4,-1,0),("Risk band",5,1,0),("Decision",6,0,0),("Analyst UI",7,0,0)]
     edges=[(0,1),(1,2),(1,3),(2,4),(3,5),(4,6),(5,7),(6,8),(8,9),(7,9),(9,10)]
     fig=go.Figure()
