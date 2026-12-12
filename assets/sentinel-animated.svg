@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" role="img" aria-labelledby="t d">
+<title id="t">Animated 3D Sentinel AI shield</title>
+<desc id="d">A glowing dimensional security shield rotates gently inside animated orbital rings on a dark cyber grid.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#050b18"/><stop offset=".55" stop-color="#101d35"/><stop offset="1" stop-color="#071321"/></linearGradient>
+ <linearGradient id="front" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6ffcff"/><stop offset=".45" stop-color="#19c6c8"/><stop offset="1" stop-color="#3159d9"/></linearGradient>
+ <linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#164b72"/><stop offset="1" stop-color="#071a36"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#18d9d2" stop-opacity=".28"/><stop offset="1" stop-color="#18d9d2" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#67e8f9" stroke-opacity=".09"/></pattern>
+ <filter id="blur"><feGaussianBlur stdDeviation="16"/></filter>
+ <filter id="shadow"><feDropShadow dx="0" dy="18" stdDeviation="14" flood-color="#000" flood-opacity=".7"/></filter>
+</defs>
+<rect width="1000" height="430" rx="24" fill="url(#bg)"/><rect width="1000" height="430" rx="24" fill="url(#grid)"/>
+<ellipse cx="735" cy="215" rx="220" ry="190" fill="url(#halo)" filter="url(#blur)"/>
+<g fill="none" stroke="#39d9d5" stroke-opacity=".38">
+ <ellipse cx="735" cy="215" rx="205" ry="76" transform="rotate(-24 735 215)" stroke-width="2" stroke-dasharray="8 9">
+  <animateTransform attributeName="transform" type="rotate" from="0 735 215" to="360 735 215" dur="24s" repeatCount="indefinite"/>
+ </ellipse>
+ <ellipse cx="735" cy="215" rx="160" ry="112" transform="rotate(55 735 215)" stroke-width="1.5" stroke-dasharray="3 10">
+  <animateTransform attributeName="transform" type="rotate" from="55 735 215" to="415 735 215" dur="30s" repeatCount="indefinite"/>
+ </ellipse>
+ <path d="M510 215H960M735 35V395" stroke-dasharray="3 10" opacity=".35"/>
+</g>
+<g transform="translate(735 210)" filter="url(#shadow)">
+ <g>
+  <animateTransform attributeName="transform" type="scale" values="1 1;0.86 1;1 1" dur="5s" repeatCount="indefinite"/>
+  <path d="M0-142 104-98V-8c0 78-44 130-104 162-60-32-104-84-104-162v-90Z" fill="url(#side)" stroke="#5eeaf0" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M0-142 0 154c60-32 104-84 104-162v-90Z" fill="#08172c" opacity=".48"/>
+  <path d="M0-116 78-83v72c0 59-31 99-78 126-47-27-78-67-78-126v-72Z" fill="url(#front)" fill-opacity=".22" stroke="#8dfaff" stroke-width="2.5"/>
+  <path d="m-43 1 31 31 61-70" fill="none" stroke="#a8ffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-65-77 0-103 65-77" fill="none" stroke="#d9ffff" stroke-opacity=".45" stroke-width="2"/>
+ </g>
+</g>
+<g font-family="Inter,Segoe UI,Arial,sans-serif">
+ <text x="70" y="108" fill="#67e8f9" font-size="16" font-weight="700" letter-spacing="4">INTELLIGENCE • DETECTION • TRUST</text>
+ <text x="66" y="181" fill="#f8fafc" font-size="56" font-weight="800" letter-spacing="-2">SENTINEL AI</text>
+ <text x="70" y="222" fill="#cbd5e1" font-size="20">A smarter lens on transaction risk.</text>
+ <text x="70" y="267" fill="#94a3b8" font-size="14" letter-spacing="2">RANDOM FOREST  /  RAG COPILOT  /  IoT ANOMALIES</text>
+ <rect x="70" y="300" width="156" height="36" rx="18" fill="#0f766e" fill-opacity=".25" stroke="#2dd4bf"/>
+ <text x="148" y="323" text-anchor="middle" fill="#99f6e4" font-size="12" font-weight="700" letter-spacing="1">HUMAN-LED AI</text>
+</g>
+<g fill="#a5f3fc"><circle cx="900" cy="90" r="4"><animate attributeName="opacity" values=".25;1;.25" dur="2.4s" repeatCount="indefinite"/></circle><circle cx="555" cy="325" r="3"><animate attributeName="opacity" values="1;.2;1" dur="3s" repeatCount="indefinite"/></circle><circle cx="870" cy="340" r="2.5"><animate attributeName="opacity" values=".2;1;.2" dur="1.8s" repeatCount="indefinite"/></circle></g>
+</svg>
