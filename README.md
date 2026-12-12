@@ -28,6 +28,8 @@ It is designed to demonstrate how multiple AI and software components can work t
 
 ## ✦ Product workspace
 
+The interface uses a responsive dark fintech visual system with a dedicated analyst navigation, risk-focused KPI cards, interactive visualizations and exportable audit views.
+
 | Workspace | What it does |
 |---|---|
 | **Overview** | Screening KPIs, risk distribution, recent activity and model health. |
@@ -214,9 +216,9 @@ A production-grade system would need representative and lawfully sourced data, s
 - [x] Optional LLM-assisted investigation response.
 - [x] Synthetic IoT telemetry and Isolation Forest anomaly lab.
 - [x] SQLite persistence for assessments and analyst notes.
-- [x] Automated tests for RAG playbook loading, IoT simulation, assessment persistence and analyst-note persistence.
-- [ ] Run and expand automated tests in CI.
-- [ ] Add secure analyst authentication and role-based access.
+- [x] Automated tests for RAG retrieval, input validation, IoT simulation, assessment persistence and analyst-note persistence.
+- [x] Run automated syntax and intelligence-service tests in GitHub Actions.
+- [ ] Add secure analyst authentication and role-based access (not included in this single-user prototype).
 - [ ] Add managed database and authenticated event ingestion.
 - [ ] Add embedding-based retrieval and source versioning.
 - [ ] Add validated SHAP explanations and model monitoring.
