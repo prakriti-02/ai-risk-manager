@@ -97,8 +97,8 @@ with st.sidebar:
             a=st.number_input("Amount (₹)",1.0,10000000.0,2500.0,500.0); v=st.number_input("Transactions / 10 min",0,500,2)
             f=st.number_input("Failed attempts",0,100,0); age=st.number_input("Account age (days)",1,20000,180)
             d=st.number_input("Device changes",0,100,0); intl=st.selectbox("International",["No","Yes"]); nd=st.selectbox("New device",["No","Yes"])
-            go=st.form_submit_button("ASSESS TRANSACTION",use_container_width=True)
-        if go:
+            quick_submit=st.form_submit_button("ASSESS TRANSACTION",use_container_width=True)
+        if quick_submit:
             try:
                 z=assess(pd.DataFrame([dict(amount=a,velocity=v,failed_attempts=f,account_age_days=age,device_changes=d,international=int(intl=="Yes"),new_device=int(nd=="Yes"))])).iloc[0].to_dict()
                 st.session_state.latest=z; st.session_state.history.insert(0,z); st.session_state.history=st.session_state.history[:500]
