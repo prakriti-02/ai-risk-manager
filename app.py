@@ -67,6 +67,9 @@ def assess(df):
     x=x.replace([np.inf,-np.inf],np.nan)
     if x.isna().any().any(): raise ValueError("Missing or non-numeric transaction values.")
     if (x[["amount","account_age_days"]]<=0).any().any() or (x[["velocity","failed_attempts","device_changes"]]<0).any().any(): raise ValueError("Amount and account age must be positive; counts cannot be negative.")
+    for flag in ["international", "new_device"]:
+        if not x[flag].isin([0, 1]).all():
+            raise ValueError(f"{flag} must contain only 0 or 1.")
     x["international"]=x["international"].astype(int); x["new_device"]=x["new_device"].astype(int)
     probs=model.predict_proba(x)[:,1]; out=[]
     for (_,row),prob in zip(x.iterrows(),probs):
@@ -118,7 +121,7 @@ st.markdown('<div class="hero"><div class="kicker">◈ PAYMENT INTELLIGENCE / SE
 if page=="Overview":
     header("Overview","Start here: see what the system does, then screen a transaction or upload a CSV.","01")
     total=len(hist); high=int((hist.risk_level=="HIGH").sum()) if total else 0; med=int((hist.risk_level=="MEDIUM").sum()) if total else 0
-    cs=st.columns(4); tile(cs[0],"SCREENED",f"{total:,}","This session"); tile(cs[1],"HIGH-RISK FLAGS",high,"Manual review"); tile(cs[2],"MEDIUM-RISK FLAGS",med,"Step-up verification"); tile(cs[3],"AVG RISK SCORE",f"{hist.risk_score.mean():.1f}" if total else "—","Current session")
+    cs=st.columns(4); tile(cs[0],"SCREENED",f"{total:,}","Saved assessments"); tile(cs[1],"HIGH-RISK FLAGS",high,"Manual review"); tile(cs[2],"MEDIUM-RISK FLAGS",med,"Step-up verification"); tile(cs[3],"AVG RISK SCORE",f"{hist.risk_score.mean():.1f}" if total else "—","Current session")
     l,r=st.columns([1.3,1])
     with l:
         st.markdown('<div class="panel-label">RISK DISTRIBUTION</div>',unsafe_allow_html=True)
@@ -214,7 +217,15 @@ elif page=="Batch Screening":
             if missing: st.error("Missing columns: "+", ".join(missing))
             elif len(df)>10000: st.error("Maximum 10,000 rows per upload.")
             else:
-                out=assess(df); counts=out.risk_level.value_counts().reindex(["LOW","MEDIUM","HIGH"],fill_value=0)
+                out=assess(df)
+                if st.button("SAVE BATCH TO AUDIT HISTORY",use_container_width=True):
+                    saved_records=[]
+                    for record in out.to_dict(orient="records"):
+                        saved_records.append(save_assessment(record))
+                    st.session_state.history = saved_records + st.session_state.history
+                    st.session_state.history = st.session_state.history[:500]
+                    st.success(f"Saved {len(saved_records):,} assessments to audit history.")
+                counts=out.risk_level.value_counts().reindex(["LOW","MEDIUM","HIGH"],fill_value=0)
                 c=st.columns(4); tile(c[0],"TOTAL",len(out)); tile(c[1],"LOW",counts["LOW"]); tile(c[2],"MEDIUM",counts["MEDIUM"]); tile(c[3],"HIGH",counts["HIGH"])
                 st.dataframe(out,use_container_width=True,hide_index=True)
                 st.download_button("DOWNLOAD SCORED RESULTS",out.to_csv(index=False),file_name="sentinel_scored.csv",mime="text/csv")
@@ -300,4 +311,4 @@ elif page=="System Architecture":
     st.info("Prototype only: no Razorpay integration, live payment feed, payment execution or automatic blocking. Training data is synthetic; human review remains essential.")
 
 st.markdown("---")
-st.caption("SENTINEL AI · Defensive fraud-screening prototype · Synthetic data · Session-only records · Human review remains essential")
+st.caption("SENTINEL AI · Defensive fraud-screening prototype · Synthetic data · Local SQLite audit history · Human review remains essential")
