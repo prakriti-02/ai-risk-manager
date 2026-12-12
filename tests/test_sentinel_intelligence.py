@@ -20,4 +20,6 @@ def test_database_roundtrip(tmp_path, monkeypatch):
               "risk_score": 12.5, "risk_level": "LOW", "recommended_action": "Allow and monitor",
               "risk_signals": "No configured rule-based signals"}
     si.save_assessment(record)
-    saved = si.recent_assessments(1)[0]\n    assert saved["risk_level"] == "LOW"\n    assert saved["case_id"].startswith("TXN-")
+    saved = si.recent_assessments(1)[0]
+    assert saved["risk_level"] == "LOW"
+    assert saved["case_id"].startswith("TXN-")
